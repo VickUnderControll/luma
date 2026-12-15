@@ -196,6 +196,34 @@ def main():
     sp.alpha_composite(logo, (916, 916))
     save(sp.convert('RGB'), os.path.join(RES, 'splash-2732.png'))
 
+    # Portadas para portales web (CrazyGames, GameDistribution, itch.io…)
+    for (cw, ch) in [(1920, 1080), (800, 1200), (800, 800), (630, 500)]:
+        cov = gradient(cw, ch, BG_TOP, BG_BOT)
+        m = min(cw, ch)
+        cov = add(cov, glow(int(m * 1.2), TEAL, 0.6, 1.3), (-m * 0.3, -m * 0.4))
+        cov = add(cov, glow(int(m * 1.2), PINK, 0.5, 1.3), (cw - m * 0.8, ch - m * 0.7))
+        cov = stars(cov, int(cw * ch / 6000), m / 1024)
+        landscape = cw > ch * 1.2
+        ps = int(m * (0.95 if landscape else 0.8))
+        pl = scene(1024, 1024, (512, 512), 210, with_bg=False).resize((ps, ps), Image.LANCZOS)
+        px = int(cw - ps * 0.95) if landscape else (cw - ps) // 2
+        py = (ch - ps) // 2 if landscape else int(ch - ps * 0.98)
+        cov.alpha_composite(pl, (px, py))
+        fs_ = int(m * (0.2 if landscape else 0.24))
+        f1_, f2_ = font(fs_), font(int(fs_ * 0.27))
+        tl = Image.new('RGBA', cov.size, (0, 0, 0, 0))
+        td_ = ImageDraw.Draw(tl)
+        tw = td_.textlength('LUMA', font=f1_)
+        tx = int(cw * 0.07) if landscape else int((cw - tw) / 2)
+        ty = int(ch * 0.3) if landscape else int(ch * 0.08)
+        td_.text((tx, ty), 'LUMA', font=f1_, fill=(95, 243, 214, 255))
+        cov = Image.alpha_composite(cov, tl.filter(ImageFilter.GaussianBlur(m / 60)))
+        d_ = ImageDraw.Draw(cov)
+        d_.text((tx, ty), 'LUMA', font=f1_, fill=(235, 255, 252, 255))
+        sw = d_.textlength('O R B I T', font=f2_)
+        d_.text((tx + (0 if landscape else (tw - sw) / 2), ty + fs_ * 1.15), 'O R B I T', font=f2_, fill=(207, 233, 255, 235))
+        save(cov.convert('RGB'), os.path.join(RES, 'web', f'cover-{cw}x{ch}.png'))
+
     if os.path.isdir(ANDROID_RES):
         print('Escribiendo recursos Android...')
         dens = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}

@@ -5,6 +5,7 @@
   "description": "Serie de juegos LUMA: motor compartido (luma-core) + juegos en games/*",
   "workspaces": [
     "luma-core",
+    "luma-run",
     "games/*"
   ],
   "scripts": {
@@ -12,6 +13,19 @@
     "build": "npm run build -w games/orbita",
     "apk": "npm run apk -w games/orbita",
     "aab": "npm run aab -w games/orbita",
-    "android": "npm run android -w games/orbita"
+    "android": "npm run android -w games/orbita",
+    "dev:farolero": "npm run dev -w games/farolero",
+    "dev:orbita": "npm run dev -w games/orbita",
+    "release:orbita": "npm run release -w games/orbita",
+    "dev:marea": "npm run dev -w games/marea",
+    "release:marea": "npm run release -w games/marea",
+    "dev:prisma": "npm run dev -w games/prisma",
+    "release:prisma": "npm run release -w games/prisma",
+    "dev:cumbre": "npm run dev -w games/cumbre",
+    "release:cumbre": "npm run release -w games/cumbre",
+    "dev:selva": "npm run dev -w games/selva",
+    "release:selva": "npm run release -w games/selva",
+    "dev:duna": "npm run dev -w games/duna",
+    "release:duna": "npm run release -w games/duna"
   }
 }

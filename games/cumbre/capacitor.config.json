@@ -1,0 +1,19 @@
+{
+  "appId": "com.lumaseries.cumbre",
+  "appName": "LUMA Cumbre",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0e1a2e",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": false,
+      "backgroundColor": "#0e1a2e",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}

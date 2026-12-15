@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">El Farolero</string>
+    <string name="title_activity_main">El Farolero</string>
+    <string name="package_name">com.lumaseries.farolero</string>
+    <string name="custom_url_scheme">com.lumaseries.farolero</string>
+</resources>

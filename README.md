@@ -1,6 +1,6 @@
 # LUMA Series · Juegos móviles para Android
 
-Serie de juegos con un **motor común** (`luma-core`) y un primer juego completo: **LUMA · Órbita**.
+Serie de juegos con un **motor común** (`luma-core`) y seis juegos completos: **LUMA · Órbita**, **Marea** y **Prisma** (2D), y la sub-serie 3D **LUMA Run**: **Cumbre**, **Selva** y **Duna** (motor `luma-run`, Three.js).
 El diseño y las mecánicas están explicados en [DISENO.md](DISENO.md).
 
 ```
@@ -8,9 +8,14 @@ juegos movil/
 ├─ luma-core/              Motor compartido por TODA la serie
 │  └─ src/  ads.js (AdMob) · audio.js (música y efectos sintetizados) · storage.js (guardado)
 │           wallet.js (gemas) · missions.js · daily.js · haptics.js · platform.js · i18n.js · ui.js · series.js
+├─ luma-run/              Motor 3D de carreras (Cumbre, Selva, Duna): engine.js · track.js · env.js · hero.js · fx.js
+│                          tools/make_run_assets.py (arte de tienda desde los renders)
 ├─ games/
+│  ├─ cumbre/ selva/ duna/  Juegos 4-6: src/theme.js define el mundo (suelo, decorado, sectores, perseguidor)
+│  ├─ marea/               Juego 2 (misma estructura que Órbita)
+│  ├─ prisma/              Juego 3 (misma estructura que Órbita)
 │  └─ orbita/              Juego 1
-│     ├─ src/              game.js (núcleo) · world.js (generación) · render.js (gráficos)
+│     ├─ src/              game.js (núcleo) · world.js (generación) · render.js (gráficos) · fx.js (Marea/Prisma)
 │     │                    sectors.js · skins.js · missions-def.js · strings.js (ES/EN)
 │     │                    config.js  ← IDs de anuncios
 │     ├─ android/          Proyecto Android nativo (Capacitor)
@@ -18,6 +23,10 @@ juegos movil/
 │     └─ tools/make_assets.py   Genera todo el arte de iconos
 └─ docs/privacidad.html    Política de privacidad (obligatoria con anuncios)
 ```
+
+Cada juego tiene su carpeta `release/google-play/` con el AAB, el arte, las capturas y una guía
+`LEEME-GOOGLE-PLAY.md` paso a paso. Comandos desde la raíz: `npm run dev:marea`, `npm run release:prisma`, etc.
+Todos los juegos firman con la misma clave `games/orbita/luma-release.jks`.
 
 ---
 
@@ -79,6 +88,11 @@ Frecuencias de anuncios configurables en `config.js → policy`. Las de serie es
 (ver [DISENO.md](DISENO.md#monetización-admob--equilibrio-jugador--ingresos)).
 
 ---
+
+## 4b. Publicar GRATIS como juego web (CrazyGames, GameDistribution, itch.io, Poki)
+
+`npm run web` (dentro de `games/orbita`) genera un ZIP por portal con su SDK de anuncios integrado.
+Guía paso a paso: [docs/PUBLICAR-WEB.md](docs/PUBLICAR-WEB.md).
 
 ## 5. Publicar en Google Play Store
 

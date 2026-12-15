@@ -9,7 +9,8 @@
 //     ¡Nunca pulses tus propios anuncios reales! (Google bloquea la cuenta).
 // ============================================================================
 export const ADS = {
-  testing: true,
+  // Anuncios de PRUEBA en todo excepto en la versión de tienda (npm run release → modo 'store')
+  testing: import.meta.env.MODE !== 'store',
   banner: 'ca-app-pub-3952648681340921/6670274456',
   interstitial: 'ca-app-pub-3952648681340921/7642922263',
   rewarded: 'ca-app-pub-3952648681340921/7144228814',
@@ -23,11 +24,20 @@ export const ADS = {
   },
 };
 
+// Versión web para portales: npm run web  -> genera un ZIP por portal en web-builds/
+export const PORTALS = {
+  // ID que te da GameDistribution al registrar el juego en su panel (developer.gamedistribution.com)
+  gdGameId: 'PON-AQUI-TU-GAME-ID',
+};
+
 export const GAME = {
   id: 'orbita',
   packageId: 'com.lumaseries.orbita',
   version: '1.0.0',
-  privacyUrl: 'https://TU-USUARIO.github.io/luma/privacidad.html',
+  // Enlace que se añade al compartir el récord. Pon aquí la ficha de la tienda cuando exista
+  // (Xiaomi GetApps, Google Play…). Vacío = se comparte solo el texto.
+  storeUrl: '',
+  privacyUrl: 'https://claude.ai/artifact/7cSz88iWvmoEAQLcgB7Mzn',
   reviveCostGems: 60,
   freeGemsAd: 25,
   freeGemsCooldownMin: 5,

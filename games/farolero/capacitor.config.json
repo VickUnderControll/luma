@@ -1,0 +1,10 @@
+{
+  "appId": "com.lumaseries.farolero",
+  "appName": "El Farolero",
+  "webDir": "dist-movil",
+  "android": {
+    "backgroundColor": "#0b0a09",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

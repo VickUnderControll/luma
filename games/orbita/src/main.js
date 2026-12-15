@@ -1,5 +1,5 @@
 import {
-  Store, Wallet, Daily, Missions, Haptics, AudioEngine, Ads,
+  Store, Wallet, Daily, Missions, Haptics, AudioEngine, Ads, PortalAds,
   setupPlatform, exitApp, shareText, openStore,
   setupI18n, t, tr, getLang, languages, applyI18n,
   $, $$, show, hide, isShown, toast, countUp, confirmDialog, SERIES,
@@ -8,7 +8,10 @@ import { Game } from './game.js';
 import { SKINS, skinById } from './skins.js';
 import { MISSIONS, DAILY_REWARDS } from './missions-def.js';
 import { STRINGS } from './strings.js';
-import { ADS, GAME } from './config.js';
+import { ADS, GAME, PORTALS } from './config.js';
+
+// '' = app Android (AdMob) · 'crazygames' | 'gamedistribution' | 'poki' | 'itch' = versión web
+const PORTAL = typeof __PORTAL__ !== 'undefined' ? __PORTAL__ : '';
 import { SECTOR_LEN, sectorInfo } from './sectors.js';
 
 const DEFAULTS = {
@@ -32,7 +35,14 @@ async function boot() {
   const wallet = new Wallet(store);
   const missions = new Missions(store, MISSIONS, wallet);
   const daily = new Daily(store, DAILY_REWARDS);
-  const ads = new Ads(ADS, store);
+  const ads = PORTAL
+    ? new PortalAds(PORTAL === 'itch' ? 'none' : PORTAL, store, { gdGameId: PORTALS.gdGameId })
+    : new Ads(ADS, store);
+  if (PORTAL) {
+    // Los portales no permiten enlaces externos ni compartir fuera; su privacidad la gestiona el portal
+    ['btn-more', 'btn-share', 'btn-privacy-opts', 'btn-privacy-policy'].forEach((id) => { $('#' + id).style.display = 'none'; });
+    if (PORTAL === 'itch') ['btn-free-gems', 'btn-double', 'btn-daily-x2', 'btn-revive-ad'].forEach((id) => { $('#' + id).style.display = 'none'; });
+  }
   ads.on('open', () => audio.duck(true));
   ads.on('close', () => audio.duck(false));
 
@@ -71,6 +81,7 @@ async function boot() {
     closeModals();
     hide('hud');
     show('menu');
+    ads.gameplayStop?.();
     setAccent('#5ff3d6');
     game.newRun(true);
     refreshMenu();
@@ -79,6 +90,7 @@ async function boot() {
 
   // ------------------------------------------------------------------ partida
   let hintOn = false;
+  let reviveOffered = false;
   function startGame() {
     audio.unlock(); audio.startMusic();
     closeModals();
@@ -87,7 +99,9 @@ async function boot() {
     ads.hideBanner();
     setAccent('#5ff3d6');
     const assist = (S.stats.runs | 0) < 3;
+    reviveOffered = false;
     game.start(assist);
+    ads.gameplayStart?.();
     hintOn = assist || (S.stats.runs | 0) < 5;
     $('#hint').classList.toggle('show', hintOn);
     $('#run-gems').textContent = '0';
@@ -138,7 +152,10 @@ async function boot() {
     if (sum.canRevive) openRevive(); else gameOver();
   });
 
+  game.on('dying', () => ads.gameplayStop?.());
+
   function openRevive() {
+    reviveOffered = true;
     const cost = GAME.reviveCostGems;
     $('#revive-cost').textContent = cost;
     $('#btn-revive-gems').disabled = !wallet.canAfford(cost);
@@ -160,6 +177,7 @@ async function boot() {
     clearInterval(reviveTimer);
     hide('revive');
     game.revive();
+    ads.gameplayStart?.();
   }
   $('#btn-revive-ad').onclick = async () => {
     ads.busy = true;
@@ -202,7 +220,7 @@ async function boot() {
     renderMiniMissions();
     hide('hud');
     show('over');
-    if (isRecord && s.score > 5) { audio.record(); haptics.success(); }
+    if (isRecord && s.score > 5) { audio.record(); haptics.success(); ads.happyTime?.(); }
     ads.showBanner();
   }
 
@@ -216,22 +234,23 @@ async function boot() {
     $('#btn-double').hidden = true;
     audio.coin();
   };
-  $('#btn-retry').onclick = async () => { audio.click(); hide('over'); await ads.maybeInterstitial(); startGame(); };
-  $('#btn-over-home').onclick = async () => { audio.click(); hide('over'); await ads.maybeInterstitial(); goMenu(); };
+  $('#btn-retry').onclick = async () => { audio.click(); hide('over'); await ads.maybeInterstitial({ skip: reviveOffered }); startGame(); };
+  $('#btn-over-home').onclick = async () => { audio.click(); hide('over'); await ads.maybeInterstitial({ skip: reviveOffered }); goMenu(); };
   $('#btn-share').onclick = () => shareText({
     title: 'LUMA · Órbita',
     text: t('share_text', { n: lastSummary ? lastSummary.score : S.best }),
-    url: `https://play.google.com/store/apps/details?id=${GAME.packageId}`,
+    url: GAME.storeUrl || undefined,
   });
 
   // ------------------------------------------------------------------ pausa
   function pause() {
     if (game.state !== 'playing' || game.paused) return;
     game.paused = true;
+    ads.gameplayStop?.();
     refreshToggles();
     show('pause');
   }
-  function resume() { hide('pause'); game.paused = false; }
+  function resume() { hide('pause'); game.paused = false; ads.gameplayStart?.(); }
   $('#btn-pause').onclick = () => { audio.click(); pause(); };
   $('#btn-resume').onclick = () => { audio.click(); resume(); };
   $('#btn-pause-home').onclick = () => { audio.click(); game.paused = false; goMenu(); };
@@ -280,6 +299,8 @@ async function boot() {
     $('#free-gems-lbl').textContent = waitMs > 0 ? t('wait_min', { n: Math.ceil(waitMs / 60000) }) : t('free_gems', { n: GAME.freeGemsAd });
     fb.disabled = waitMs > 0;
   }
+  if (PORTAL === 'itch') SKINS.forEach((sk) => { if (sk.unlock === 'ads') { sk.unlock = 'gems'; sk.price = 300; } });
+
   async function onSkin(sk) {
     audio.click();
     if (S.owned.includes(sk.id)) { S.skin = sk.id; store.save(); renderShop(); haptics.light(); return; }
@@ -446,7 +467,7 @@ async function boot() {
   refreshToggles();
   goMenu();
   // Primero consentimiento + SDK de anuncios, después ofrecer la diaria
-  ads.init().then(() => { if (isShown('menu')) ads.showBanner(); });
+  ads.init().then(() => { ads.loadingDone?.(); if (isShown('menu')) ads.showBanner(); });
   setTimeout(() => { if (isShown('menu') && !anyModal()) openDaily(); }, 1200);
 }
 

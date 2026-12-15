@@ -1,0 +1,19 @@
+{
+  "appId": "com.lumaseries.marea",
+  "appName": "LUMA Marea",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#03142a",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": false,
+      "backgroundColor": "#03142a",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}

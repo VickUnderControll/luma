@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LUMA Duna</string>
+    <string name="title_activity_main">LUMA Duna</string>
+    <string name="package_name">com.lumaseries.duna</string>
+    <string name="custom_url_scheme">com.lumaseries.duna</string>
+    <!-- ID de aplicación AdMob de LUMA Duna -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

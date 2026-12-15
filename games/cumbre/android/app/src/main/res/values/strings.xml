@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LUMA Cumbre</string>
+    <string name="title_activity_main">LUMA Cumbre</string>
+    <string name="package_name">com.lumaseries.cumbre</string>
+    <string name="custom_url_scheme">com.lumaseries.cumbre</string>
+    <!-- ID de aplicación AdMob de LUMA Cumbre -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

@@ -1,0 +1,27 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "farolero",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "games/farolero"
+      ],
+      "port": 5190
+    },
+    {
+      "name": "farolero-movil",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview:movil",
+        "-w",
+        "games/farolero"
+      ],
+      "port": 5191
+    }
+  ]
+}

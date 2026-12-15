@@ -40,7 +40,8 @@ export class Game extends Emitter {
 
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, this.quality === 'low' ? 1 : 2);
-    const w = window.innerWidth, h = window.innerHeight;
+    const box = this.cv.parentElement || document.body;
+    const w = box.clientWidth || window.innerWidth, h = box.clientHeight || window.innerHeight;
     this.cv.width = Math.round(w * dpr);
     this.cv.height = Math.round(h * dpr);
     this.cv.style.width = w + 'px';

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0618" />
+  <title>LUMA · Prisma</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 2 21 12 12 22 3 12Z" fill="url(#gg)"/><path d="M12 2 16 12 12 22 8 12Z" fill="#fff" opacity=".35"/>
+      <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#7ff9ff"/><stop offset="1" stop-color="#3f8cff"/></linearGradient></defs></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 1 5 5h2l-1 12H6L5 8h2a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3h6a3 3 0 0 0-3-3z" fill="currentColor"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 4.6.1-1.1-.1-1.1 2-1.6-2-3.4-2.4 1a7.8 7.8 0 0 0-1.9-1.1L15.8 3h-3.9l-.4 2.6c-.7.3-1.3.6-1.9 1.1l-2.4-1-2 3.4 2 1.6-.1 1.1.1 1.1-2 1.6 2 3.4 2.4-1c.6.5 1.2.8 1.9 1.1l.4 2.6h3.9l.4-2.6c.7-.3 1.3-.6 1.9-1.1l2.4 1 2-3.4z" fill="currentColor"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5" fill="currentColor"/><path d="M17 10.5 22 7v10l-5-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v3H4zM5 13h14v8H5z" fill="currentColor"/><path d="M12 10v11" stroke="#000" stroke-opacity=".25" stroke-width="2"/><path d="M12 10c-2-4-6-5-6-2s4 2 6 2c2 0 6 1 6-2s-4-2-6 2z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="currentColor"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1v11H6V10zm2 0h6V8a3 3 0 0 0-6 0z" fill="currentColor"/></symbol>
+  </svg>
+
+  <div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- ===== MENÚ ===== -->
+  <section id="menu" class="layer show">
+    <div class="topbar">
+      <button class="chip" id="btn-daily" hidden><svg><use href="#i-gift"/></svg><span class="dot"></span></button>
+      <div class="spacer"></div>
+      <div class="chip gems"><svg><use href="#i-gem"/></svg><span class="gem-count">0</span></div>
+    </div>
+    <div class="logo">
+      <h1>LUMA</h1>
+      <div class="sub" data-i18n="subtitle">PRISMA</div>
+    </div>
+    <div class="menu-bottom">
+      <div class="best-line"><span data-i18n="best">Récord</span> <b id="menu-best">0</b></div>
+      <button class="btn play" id="btn-play"><svg><use href="#i-play"/></svg><span data-i18n="play">JUGAR</span></button>
+      <div class="row icons">
+        <button class="icon-btn" id="btn-shop"><svg><use href="#i-shop"/></svg><span data-i18n="shop">Tienda</span></button>
+        <button class="icon-btn" id="btn-missions"><svg><use href="#i-target"/></svg><span data-i18n="missions">Misiones</span><i class="badge" id="mission-badge" hidden>!</i></button>
+        <button class="icon-btn" id="btn-settings"><svg><use href="#i-gear"/></svg><span data-i18n="settings">Ajustes</span></button>
+      </div>
+      <button class="link" id="btn-more" data-i18n="more_games">Más juegos LUMA</button>
+    </div>
+  </section>
+
+  <!-- ===== HUD ===== -->
+  <section id="hud" class="layer">
+    <div class="hud-top">
+      <button class="chip round" id="btn-pause"><svg><use href="#i-pause"/></svg></button>
+      <div class="hud-score">
+        <div id="score">0</div>
+        <div class="sector-bar"><i id="sector-fill"></i></div>
+        <div class="sector-name" id="sector-name"></div>
+      </div>
+      <div class="chip gems"><svg><use href="#i-gem"/></svg><span id="run-gems">0</span></div>
+    </div>
+    <div id="combo" class="combo"></div>
+    <div id="hint" class="hint"><div class="hand"></div><b data-i18n="hint_tap">Toca para saltar</b><small data-i18n="hint_sub"></small></div>
+    <div id="banner-sector" class="sector-banner"><small data-i18n="sector">SECTOR</small><b id="bs-num">2</b><span id="bs-name"></span><em id="bs-intro"></em></div>
+  </section>
+
+  <!-- ===== PAUSA ===== -->
+  <section id="pause" class="modal">
+    <div class="panel">
+      <h2 data-i18n="paused">Pausa</h2>
+      <button class="btn primary" id="btn-resume"><svg><use href="#i-play"/></svg><span data-i18n="resume">Continuar</span></button>
+      <div class="row">
+        <button class="toggle" data-setting="sound"><span data-i18n="sound">Sonido</span></button>
+        <button class="toggle" data-setting="music"><span data-i18n="music">Música</span></button>
+      </div>
+      <button class="btn ghost" id="btn-pause-home"><svg><use href="#i-home"/></svg><span data-i18n="home">Menú</span></button>
+    </div>
+  </section>
+
+  <!-- ===== REVIVIR ===== -->
+  <section id="revive" class="modal">
+    <div class="panel center">
+      <h2 data-i18n="continue_q">¿Continuar?</h2>
+      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="revive-ring"/></svg><b id="revive-num">5</b></div>
+      <button class="btn reward" id="btn-revive-ad"><svg><use href="#i-video"/></svg><span data-i18n="revive_ad">Revivir</span></button>
+      <button class="btn gemsbtn" id="btn-revive-gems"><span data-i18n="revive_gems">Revivir</span> <svg><use href="#i-gem"/></svg><b id="revive-cost">60</b></button>
+      <button class="link" id="btn-revive-skip" data-i18n="no_thanks">No, gracias</button>
+    </div>
+  </section>
+
+  <!-- ===== FIN DE PARTIDA ===== -->
+  <section id="over" class="modal">
+    <div class="panel center">
+      <div class="reason" id="over-reason"></div>
+      <div class="record" id="over-record" hidden data-i18n="new_record">¡NUEVO RÉCORD!</div>
+      <div class="big-score" id="over-score">0</div>
+      <div class="best-line"><span data-i18n="best">Récord</span> <b id="over-best">0</b></div>
+      <div class="stats">
+        <div><b id="over-planets">0</b><span data-i18n="planets_lbl">cristales</span></div>
+        <div><b id="over-combo">0</b><span data-i18n="combo_lbl">combo</span></div>
+        <div><b id="over-sector">1</b><span data-i18n="sector_lbl">sector</span></div>
+      </div>
+      <div class="gem-earned"><svg><use href="#i-gem"/></svg><b id="over-gems">0</b></div>
+      <button class="btn reward" id="btn-double"><svg><use href="#i-video"/></svg><span data-i18n="double_gems">x2 gemas</span></button>
+      <div class="mini-missions" id="over-missions"></div>
+      <button class="btn play" id="btn-retry"><svg><use href="#i-retry"/></svg><span data-i18n="retry">Otra vez</span></button>
+      <div class="row">
+        <button class="btn ghost" id="btn-over-home"><svg><use href="#i-home"/></svg><span data-i18n="home">Menú</span></button>
+        <button class="btn ghost" id="btn-share"><svg><use href="#i-share"/></svg><span data-i18n="share">Compartir</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TIENDA ===== -->
+  <section id="shop" class="modal sheet">
+    <div class="panel tall">
+      <header><h2 data-i18n="shop_title">Tienda</h2><div class="chip gems"><svg><use href="#i-gem"/></svg><span class="gem-count">0</span></div><button class="x" data-close="shop"><svg><use href="#i-close"/></svg></button></header>
+      <button class="btn reward small" id="btn-free-gems"><svg><use href="#i-video"/></svg><span id="free-gems-lbl"></span></button>
+      <div class="grid" id="skins-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== MISIONES ===== -->
+  <section id="missions" class="modal sheet">
+    <div class="panel tall">
+      <header><h2 data-i18n="missions_title">Misiones</h2><div class="chip gems"><svg><use href="#i-gem"/></svg><span class="gem-count">0</span></div><button class="x" data-close="missions"><svg><use href="#i-close"/></svg></button></header>
+      <div id="missions-list"></div>
+      <h3 data-i18n="daily_title">Recompensa diaria</h3>
+      <div class="days" id="days-row"></div>
+      <p class="muted" data-i18n="daily_streak"></p>
+    </div>
+  </section>
+
+  <!-- ===== DIARIA ===== -->
+  <section id="daily" class="modal">
+    <div class="panel center">
+      <h2 data-i18n="daily_title">Recompensa diaria</h2>
+      <div class="days" id="daily-days"></div>
+      <div class="gem-earned huge"><svg><use href="#i-gem"/></svg><b id="daily-amount">20</b></div>
+      <button class="btn reward" id="btn-daily-x2"><svg><use href="#i-video"/></svg><span data-i18n="daily_x2">x2 con anuncio</span></button>
+      <button class="btn primary" id="btn-daily-claim"><span data-i18n="daily_claim">Reclamar</span></button>
+    </div>
+  </section>
+
+  <!-- ===== AJUSTES ===== -->
+  <section id="settings" class="modal sheet">
+    <div class="panel tall">
+      <header><h2 data-i18n="settings_title">Ajustes</h2><div></div><button class="x" data-close="settings"><svg><use href="#i-close"/></svg></button></header>
+      <button class="toggle wide" data-setting="sound"><span data-i18n="sound">Sonido</span></button>
+      <button class="toggle wide" data-setting="music"><span data-i18n="music">Música</span></button>
+      <button class="toggle wide" data-setting="vibration"><span data-i18n="vibration">Vibración</span></button>
+      <button class="toggle wide" data-setting="hq"><span data-i18n="graphics">Gráficos</span></button>
+      <button class="btn ghost" id="btn-lang"><span data-i18n="language">Idioma</span>: <b id="lang-name"></b></button>
+      <button class="btn ghost" id="btn-privacy-opts" data-i18n="privacy_options">Privacidad de anuncios</button>
+      <button class="btn ghost" id="btn-privacy-policy" data-i18n="privacy_policy">Política de privacidad</button>
+      <button class="btn danger" id="btn-reset" data-i18n="reset">Borrar progreso</button>
+      <p class="muted"><span data-i18n="version">Versión</span> <span id="version"></span> · LUMA Series</p>
+    </div>
+  </section>
+
+  <!-- ===== MÁS JUEGOS ===== -->
+  <section id="more" class="modal sheet">
+    <div class="panel">
+      <header><h2 data-i18n="more_games">Más juegos</h2><div></div><button class="x" data-close="more"><svg><use href="#i-close"/></svg></button></header>
+      <div id="series-list"></div>
+    </div>
+  </section>
+
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

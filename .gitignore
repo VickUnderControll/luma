@@ -6,3 +6,6 @@ games/*/android/.gradle/
 games/*/android/keystore.properties
 *.jks
 *.keystore
+web-builds/
+games/*/release/
+dist-movil/

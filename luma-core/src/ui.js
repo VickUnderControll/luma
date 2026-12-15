@@ -9,7 +9,7 @@ export function isShown(id) { const el = document.getElementById(id); return !!e
 let toastTimer = null;
 export function toast(text, ms = 1900) {
   let el = document.getElementById('toast');
-  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; (document.getElementById('app') || document.body).appendChild(el); }
   el.textContent = text;
   el.classList.add('show');
   clearTimeout(toastTimer);
@@ -42,6 +42,6 @@ export function confirmDialog({ title, text, ok, cancel }) {
       wrap.remove();
       resolve(r.dataset.r === '1');
     });
-    document.body.appendChild(wrap);
+    (document.getElementById('app') || document.body).appendChild(wrap);
   });
 }

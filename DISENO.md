@@ -10,8 +10,13 @@ guardado, economía de gemas, misiones, recompensa diaria, sonido, vibración y 
 | # | Juego | Mecánica principal | Estado |
 |---|-------|--------------------|--------|
 | 1 | **LUMA · Órbita** | Saltar de órbita en órbita entre planetas | ✅ Hecho |
-| 2 | LUMA · Marea (idea) | La chispa flota en un océano de luz; mantener pulsado = sumergirse, soltar = emerger, siguiendo corrientes | Propuesta |
-| 3 | LUMA · Prisma (idea) | Girar un prisma para refractar el haz de luz hacia cristales del color correcto | Propuesta |
+| 2 | **LUMA · Marea** | Mantener pulsado = bucear; soltar = salir disparado por el aire. Aros de luz, perlas y criaturas | ✅ Hecho |
+| 3 | **LUMA · Prisma** | Tocar izquierda/derecha para girar un prisma de 3 caras: cada cristal debe chocar con la cara de su color | ✅ Hecho |
+| 4 | **LUMA · Cumbre** | Carrera 3D infinita por crestas de montaña (deslizar: carril, salto, agacharse, girar). Te persigue un alud | ✅ Hecho |
+| 5 | **LUMA · Selva** | Carrera 3D por pasarelas de un bosque mágico, con lianas y troncos rodantes. Te persigue la Niebla | ✅ Hecho |
+| 6 | **LUMA · Duna** | Carrera 3D por cañones del desierto, con rampas y arenas movedizas. Te persigue la tormenta de arena | ✅ Hecho |
+
+Los juegos 4-6 forman la sub-serie **LUMA Run** y comparten el motor 3D `luma-run` (Three.js), además de `luma-core`.
 
 ## 2. Mecánicas revisadas en los juegos de más éxito (y cómo se aplican)
 
@@ -76,7 +81,87 @@ margen de captura (más estrecho) y velocidad de vuelo. Todos tienen tope para q
 - Consentimiento GDPR (UMP) y botón de opciones de privacidad.
 - Preparado para un futuro "Quitar anuncios" (campo `noAds` en el guardado).
 
-## 4. Ideas para próximas versiones
+## 4. LUMA · Marea en detalle
+
+### Bucle principal
+1. La chispa avanza sola sobre el mar.
+2. **Mantener pulsado** = bucea (acelera hacia el fondo). **Soltar** = el agua la empuja hacia arriba (más fuerte cuanto más hondo).
+3. Al cruzar la superficie sale volando; la gravedad la devuelve al agua. Mantener en el aire = caer más rápido.
+4. Choca con el fondo, una roca o una criatura → fin (o revivir).
+
+### Puntuación
+- +1 cada 100 unidades recorridas.
+- Aro: +2. Por el centro (**PERFECTO**): +1 + combo (máx. +5). Aro dorado: +5 gemas.
+- **¡GRAN SALTO!** (más de 0,9 s en el aire): +2. **¡POR POCO!**: +1.
+
+### Sectores (6.500 unidades cada uno)
+| Sector | Nombre | Novedad |
+|--------|--------|---------|
+| 1 | Bahía Lunar | Aros, perlas y rocas del arrecife |
+| 2 | Jardín de Medusas | Medusas que suben y bajan |
+| 3 | Corrientes | Zonas que empujan hacia arriba o abajo |
+| 4 | Cielo Espinoso | Erizos flotando en el aire: no saltar de más |
+| 5 | Paso de Anguilas | Anguilas rápidas con aviso en el borde derecho |
+| 6 | Tormenta Eléctrica | Rayos periódicos (bucear hondo protege) y olas más altas |
+| 7 | Abismo | Todo mezclado; después el ciclo se repite más rápido |
+
+## 5. LUMA · Prisma en detalle
+
+### Bucle principal
+1. Un prisma de 3 caras (3 colores) en el centro. Los cristales llegan desde fuera.
+2. Las direcciones se dividen en **3 zonas fijas** (arriba, abajo-derecha, abajo-izquierda). Tocar izquierda/derecha gira el prisma 120° y cambia qué color mira a cada zona.
+3. Cristal que choca con la cara de su color → absorbido y refractado en un haz. Color equivocado → grieta. 3 grietas → fin (o revivir).
+4. **Generador justo:** cada impacto se puede resolver con un solo toque (con 3 caras, cualquier color está a 1 giro), y entre impactos siempre hay un tiempo mínimo de reacción.
+
+### Puntuación
+- Cada cristal: +multiplicador (×1, y +1 cada 10 seguidos, máx. ×5).
+- **¡JUSTO!** (girar menos de 0,28 s antes del impacto): +2. Cristal con gema: +1 gema; dorado: +5.
+- Cada color lleva un símbolo (punto, anillo, barra) para jugadores con daltonismo.
+
+### Sectores (24 cristales cada uno)
+| Sector | Nombre | Novedad |
+|--------|--------|---------|
+| 1 | Alba | Solo desde arriba |
+| 2 | Rosa de los Vientos | Desde las 3 zonas |
+| 3 | Gemelos | Dos cristales a la vez (mismo giro válido para ambos) |
+| 4 | Camaleón | Cristales que cambian de color a mitad de camino (parpadean antes) |
+| 5 | Remolino | Cristales en espiral: cuenta dónde terminan |
+| 6 | Estampida | Cristales que aceleran de golpe |
+| 7 | Espectro | Todo mezclado; después el ciclo se repite más rápido |
+
+## 6. LUMA Run (Cumbre, Selva, Duna)
+
+### Motor común `luma-run`
+- Three.js con geometría procedural y colores por vértice: aspecto "realista suave", sin texturas pesadas.
+  Cielo con sol y nubes, niebla, sombras, partículas de clima, tono ACES.
+- 3 carriles. Deslizar ←/→ cambia de carril (o gira en los cruces), ↑ salta y ↓ se agacha (en el aire, cae rápido).
+- El circuito se encadena con giros de 90°, nunca 3 seguidos hacia el mismo lado.
+- Obstáculos: bloque, bajo (saltar), alto (agacharse), mixto, hueco, agujero, móvil, hielo, liana, rampa y arena.
+- **Separación justa:** la distancia entre filas sale del tiempo de reacción y de cuántos carriles hay que moverse.
+  Un bot honesto aguanta más de 5 minutos, así que nunca hay trampas imposibles.
+- **Perseguidor:** un roce te hace tropezar y aparece detrás de ti. Un segundo roce antes de alejarte = te atrapa.
+- Calidad automática: si baja de 38 fps, pasa a modo ligero.
+
+### Técnicas de retención aplicadas (investigación)
+| Técnica | De dónde | Cómo está en LUMA Run |
+|---------|----------|-----------------------|
+| Dificultad en diente de sierra | Análisis de progresión en runners (Game Developer); curvas de dificultad (PocketGamer.biz) | Cada sector de 520 m sube la velocidad y la densidad. Al empezar el siguiente baja un poco: tensión y alivio |
+| Multiplicador permanente por misiones | Análisis de Subway Surfers (Game World Observer) | 3 misiones activas; cada 3 completadas, +1 al multiplicador (hasta x30) |
+| Power-ups mejorables | Ídem | Imán, escudo, x2 y turbo, con 5 niveles de duración comprados con gemas |
+| Objetivo visible | "10 formas de retener jugadores" (Game Developer) | Marca de tu récord dentro del propio camino |
+| Tutorial jugando | Ídem | Las 3 primeras partidas: cámara lenta e indicaciones en el momento justo |
+| Recompensa al riesgo | Ídem | Rozar obstáculos (near miss) y rachas dan bonus |
+| Variedad | Ídem | 7 sectores temáticos por juego, con clima y luz propios, y un obstáculo estrella en cada uno |
+| Volver cada día | Motor `luma-core` | Recompensa diaria, revivir con anuncio y 12 trajes |
+
+### Sectores
+- **Cumbre:** Sendero del Alba · Puerta de Piedra · Glaciar · Aludes · Grietas · Ventisca · La Cima
+- **Selva:** Bosque Dorado · Raíces Altas · Lianas · Troncos Rodantes · Pasarelas Rotas · Noche de Luciérnagas · Corazón del Bosque
+- **Duna:** Mar de Dunas · Arcos de Piedra · Rampas · Arenas Movedizas · Rocas Rodantes · Tormenta de Arena · El Oasis
+
+Después del sector 7 el ciclo se repite más rápido.
+
+## 7. Ideas para próximas versiones
 - Tabla de clasificación y logros con Google Play Games Services.
 - Compra integrada "Quitar anuncios" (Google Play Billing).
 - Modo "Reto diario" con semilla fija igual para todos.

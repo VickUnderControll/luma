@@ -1,0 +1,34 @@
+{
+  "name": "luma-marea",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "cap": "npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor",
+    "sync": "vite build && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android",
+    "android": "vite build && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor open android",
+    "apk": "vite build && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && node tools/gradle.mjs assembleDebug",
+    "aab": "vite build && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && node tools/gradle.mjs bundleRelease",
+    "assets": "python tools/make_assets.py",
+    "web": "node tools/build-web.mjs",
+    "release": "vite build --mode store && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && node tools/gradle.mjs assembleRelease bundleRelease && node tools/collect-release.mjs"
+  },
+  "dependencies": {
+    "@luma/core": "1.0.0",
+    "@capacitor-community/admob": "9.0.1",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "vite": "^8.4.4"
+  }
+}

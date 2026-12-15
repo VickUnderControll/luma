@@ -1,0 +1,9 @@
+{
+  "name": "@luma/run",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "description": "Motor 3D de carreras infinitas de la serie LUMA (Three.js): pista con giros, carriles, obstáculos, potenciadores, perseguidor",
+  "dependencies": { "three": "^0.180.0" }
+}

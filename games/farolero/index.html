@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El Farolero</title><link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="c"></canvas><div id="flash"></div>
+<div id="hud" hidden>
+  <div id="me"><div class="bar hp"><i class="lag"></i><b></b></div><div class="bar st"><b></b></div><div id="fl">Frasco de aceite <span></span></div><div id="lum">Lumbre <span></span></div></div>
+  <div id="gear"><div id="arm"></div><div id="item"></div></div><div id="mobs"></div>
+  <div id="bossbar"><h2></h2><div class="bar"><i class="lag"></i><b></b></div><p id="place"></p><span id="dmg"></span></div>
+  <div id="site"><img alt=""><div><strong></strong><span></span><p></p></div></div>
+  <div id="lock"></div><button id="ask" type="button" hidden><kbd>F</kbd><span></span></button>
+  <div id="rest"><b></b><p class="pc">Muévete para levantarte. Pulsa M para viajar a otra hoguera.</p><p class="tactil">Mueve la palanca para levantarte. Toca el minimapa para viajar a otra hoguera.</p></div>
+  <button id="mini" type="button" aria-label="Abrir el mapa del pueblo"><canvas></canvas></button><div id="here"><span id="street"></span><span id="goal"></span><div id="obj"></div></div>
+  <div id="toast" aria-live="polite"></div><div id="hint"></div><div id="note"></div><div id="done"></div>
+  <div id="dlg" hidden><b></b><p></p><div></div></div>
+</div>
+<div id="foto"><img alt=""></div><div id="veil"></div><div id="msg"><p></p></div>
+<div id="menu">
+  <div id="mm">
+    <h1>El Farolero</h1><p id="sub">Alguien apagó las farolas del pueblo. Quedan sus guardianes, sus sombras y unos cuantos vecinos que no se han ido.</p>
+    <nav><button id="go" type="button" disabled>Cargando…</button><button id="tomap" type="button" class="ghost" disabled>Mapa del pueblo</button><button id="tobag" type="button" class="ghost" disabled>Bolsa y diario</button><button type="button" class="ghost" data-p="part">Partidas</button><button type="button" class="ghost" data-p="ops">Opciones</button><button type="button" class="ghost" data-p="ctl">Controles</button><button type="button" class="ghost" data-p="cre">Créditos</button></nav>
+    <small>Edificios del Catastro. Mapa © colaboradores de OpenStreetMap. Relieve y foto aérea del IGN. Personajes a partir de modelos de soidev y bumstrum. Todo el detalle, en Créditos.</small>
+  </div>
+  <section id="mp" hidden></section>
+  <template id="ctl">
+  <dl class="pc">
+    <dt>WASD</dt><dd>moverse</dd><dt>Ratón</dt><dd>cámara</dd><dt>Clic izquierdo</dt><dd>ataque ligero, encadena tres</dd><dt>Clic derecho</dt><dd>ataque fuerte</dd>
+    <dt>Espacio</dt><dd>rodar</dd><dt>Mayús</dt><dd>correr</dd><dt>C o botón lateral</dt><dd>cubrirse; justo a tiempo, desvía</dd><dt>Q</dt><dd>fijar enemigo</dd><dt>E</dt><dd>curarse</dd><dt>G</dt><dd>usar objeto, X para cambiarlo</dd><dt>1 2 3 o rueda</dt><dd>cambiar de arma</dd><dt>F</dt><dd>hablar, encender y descansar</dd><dt>I y J</dt><dd>bolsa y diario</dd><dt>M</dt><dd>mapa y viajes</dd><dt>Esc</dt><dd>pausa</dd>
+  </dl>
+  <dl class="tactil">
+    <dt>Pulgar izquierdo</dt><dd>moverse; empuja más allá del aro para correr</dd><dt>Arrastrar a la derecha</dt><dd>cámara</dd><dt>Botón grande</dt><dd>ataque ligero, encadena tres</dd><dt>Resto de botones</dt><dd>fuerte, rodar, cubrirse, curarse, fijar, tirar objeto y cambiar de arma</dd><dt>Bolsa</dt><dd>armas, objetos, amuletos y misiones</dd><dt>Minimapa</dt><dd>tócalo para abrir el mapa y viajar</dd><dt>Hogueras</dt><dd>acércate para descansar: frascos llenos y guardianes de vuelta</dd>
+  </dl>
+  </template>
+  <div hidden><label><span>Dificultad</span><select id="df"><option value="suave">Suave</option><option value="normal">Normal</option><option value="dura">Dura</option><option value="pesadilla">Pesadilla</option></select></label><label><span>Calidad gráfica</span><select id="q"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label></div>
+</div>
+<div id="map" hidden>
+  <div id="sheet"><canvas></canvas></div>
+  <aside>
+    <header><h2>Mapa del pueblo</h2><p id="count"></p></header>
+    <ul id="zones"></ul>
+    <article id="card">
+      <button id="back" class="ghost" type="button">Ver todos</button>
+      <figure id="view"><img id="shot" alt=""><img id="pic" alt=""></figure><h3 id="who"></h3><p id="where"></p><p id="fact"></p><p id="what"></p><p id="tip"></p><p id="lv"></p><p id="state"></p>
+      <button id="go2" type="button">Viajar a su hoguera</button><button id="redo" type="button" class="ghost">Repetir el combate</button><button id="mark" type="button" class="ghost">Marcar el camino</button>
+      <figure id="air"><div><img alt=""><i></i></div><figcaption></figcaption></figure>
+    </article>
+  </aside>
+  <button id="mapx" type="button" aria-label="Cerrar el mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</div>
+<div id="panel" hidden><nav id="ptabs" role="tablist"></nav><button id="px" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div id="pbody"></div></div>
+<div id="fade"><img alt=""><div><strong></strong><span></span><p></p></div></div>
+<div id="cine" hidden><p></p><div class="roll" hidden></div><button type="button" class="ghost">Saltar</button></div>
+<div id="turn"><p>Gira el móvil para jugar</p></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

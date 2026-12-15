@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LUMA Selva</string>
+    <string name="title_activity_main">LUMA Selva</string>
+    <string name="package_name">com.lumaseries.selva</string>
+    <string name="custom_url_scheme">com.lumaseries.selva</string>
+    <!-- ID de aplicación AdMob de LUMA Selva -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

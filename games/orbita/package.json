@@ -11,7 +11,9 @@
     "android": "vite build && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor open android",
     "apk": "vite build && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && node tools/gradle.mjs assembleDebug",
     "aab": "vite build && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && node tools/gradle.mjs bundleRelease",
-    "assets": "python tools/make_assets.py"
+    "assets": "python tools/make_assets.py",
+    "web": "node tools/build-web.mjs",
+    "release": "vite build --mode store && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android && node tools/gradle.mjs assembleRelease bundleRelease && node tools/collect-release.mjs"
   },
   "dependencies": {
     "@luma/core": "1.0.0",

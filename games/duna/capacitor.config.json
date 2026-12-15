@@ -1,0 +1,19 @@
+{
+  "appId": "com.lumaseries.duna",
+  "appName": "LUMA Duna",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#2a140c",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": false,
+      "backgroundColor": "#2a140c",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}
