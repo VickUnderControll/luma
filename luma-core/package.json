@@ -1,0 +1,11 @@
+{
+  "name": "@luma/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "description": "Motor compartido de la serie LUMA: anuncios, audio, guardado, economia, misiones, recompensas diarias, plataforma",
+  "peerDependencies": {
+    "@capacitor/core": "^9.0.0"
+  }
+}

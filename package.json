@@ -1,0 +1,17 @@
+{
+  "name": "luma-series",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Serie de juegos LUMA: motor compartido (luma-core) + juegos en games/*",
+  "workspaces": [
+    "luma-core",
+    "games/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w games/orbita",
+    "build": "npm run build -w games/orbita",
+    "apk": "npm run apk -w games/orbita",
+    "aab": "npm run aab -w games/orbita",
+    "android": "npm run android -w games/orbita"
+  }
+}

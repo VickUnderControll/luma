@@ -1,0 +1,8 @@
+node_modules/
+dist/
+games/*/android/app/build/
+games/*/android/build/
+games/*/android/.gradle/
+games/*/android/keystore.properties
+*.jks
+*.keystore

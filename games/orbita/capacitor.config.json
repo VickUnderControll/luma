@@ -1,0 +1,19 @@
+{
+  "appId": "com.lumaseries.orbita",
+  "appName": "LUMA Órbita",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#070b26",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": false,
+      "backgroundColor": "#070b26",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}
