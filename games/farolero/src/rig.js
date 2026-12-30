@@ -104,6 +104,7 @@ export class Rig {
     const S = wp(U, V3()), E = wp(L, V3()), W = wp(H, V3());
     const l1 = S.distanceTo(E), l2 = E.distanceTo(W);
     const T = V3().lerpVectors(W, target, w);
+    if (w < .999) { const m = E.clone().sub(V3().addVectors(S, W).multiplyScalar(.5)), n = m.length(); if (n > .02 * this.scale) e.normalize().lerp(m.divideScalar(n), 1 - w); } // a medio peso, la articulación sale de donde estaba: sin tirones
     d.subVectors(T, S); const dist = clamp(d.length(), Math.abs(l1 - l2) + 0.02, l1 + l2 - 0.004); d.normalize();
     e.addScaledVector(d, -e.dot(d)).normalize();
     const ca = clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1);
@@ -172,8 +173,11 @@ export class Rig {
     this.torso(p.tw * w, p.p * w);
     const s = this.scale, pel = wp(this.bones.pelvis, V3());
     const g = this.axis(p.g[0] * s, p.g[1] * s, p.g[2] * s, V3()).add(pel);
-    const dir = this.axis(p.d[0], p.d[1], p.d[2], V3()).normalize();
-    this.arm('r', g, w); this.grip('r', dir, w);
+    const dir = this.axis(p.d[0], p.d[1], p.d[2], V3()).normalize(), ca = p.ca || 0;
+    this.arm('r', g, w * (1 - ca)); // `ca`: cuánto manda el brazo del clip
+    if (p.hom > 0) { wp(this.bones.hand_r, c); const h = wp(this.bones.upperarm_r, V3()).add(this.axis(-.02 * s, .135 * s, -.02 * s, V3())).sub(c).normalize(); dir.lerp(h, p.hom).normalize(); } // el palo descansa en el hombro
+    if (ca > 0 && p.na) { this.handAxes('r', a, b); dir.lerp(a.clone(), p.na * ca).normalize(); } // y cuánto sigue el arma a la muñeca
+    this.grip('r', dir, w);
     if (p.lh > 0.01) {
       wp(this.bones.hand_r, g).addScaledVector(dir, -0.4 * s);
       this.arm('l', g, p.lh * w); this.grip('l', dir, p.lh * w);

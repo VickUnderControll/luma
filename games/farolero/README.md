@@ -72,7 +72,7 @@ Antes de publicar: no incluir matrículas, números de casa ni el nombre real de
 - `src/luz.js`: niebla con altura y sol (dentro de los trozos de sombreador de three) y el afinado del último pase. Cielo, luna y luz de noche, en `src/stage.js`.
 - `src/town/hierba.js`: hierba, espigas y flores en parques y campo, y matojos al pie de los muros. No crece en solerías ni en corros de pelea.
 - `src/town/material.js`: relieve por paralaje en adoquín, piedra, ladrillo y solería (`relieve` en las calidades Ultra y Alta; es el número de pasos).
-- `src/paso.js`: andar, trotar y esprintar sin clips; la zancada sale de la velocidad real. `LLEVA` dice cómo se lleva cada familia de armas a cada velocidad.
+- `src/paso.js`: andar va por fórmula; trotar y esprintar salen del clip `run` del animador (muestreado al cargar), con la zancada ajustada a la velocidad real. `LLEVA` dice cómo se lleva cada familia de armas a cada velocidad.
 
 ## Desvío y golpes críticos (1.3)
 
