@@ -85,6 +85,13 @@ Las reglas están en `src/critico.js`; los movimientos, en `src/esgrima.js` (con
 - **Por la espalda**: solo con el ataque fuerte y solo a sombras con cuerpo de persona; los guardianes no.
 - Mientras dura, el jugador no recibe golpes. El daño sale del golpe fuerte del arma, multiplicado en `remata()`.
 
+## Sonidos, materiales y cuerpos (1.3.4)
+
+- `public/snd/sonidos.ogg` + `sonidos.json`: 188 grabaciones CC0 en una sola pista, agrupadas (`filo`, `chapa`, `lena`, `grune`…). Autores en `public/snd/CREDITOS.txt`. Se rehacen con `python -I tools/sonidos.py <carpeta con los paquetes>`; ahí se elige qué toma va en cada grupo.
+- `src/audio.js`: `suena(grupo, …)` toca una toma al azar; `desde(pos)` la coloca a su lado y a su distancia. Si la pista no carga, cada sonido tiene su versión sintetizada. El volumen de los quejidos de quien juega está en `esfuerzo()`; el aviso de que te han visto, en `shade()`.
+- `src/gastado.js`: `gasta()` da óxido, desconchones, arañazos y filo pulido a cualquier material; `hoja()` y `corva()` forjan las hojas.
+- `src/anda.js`: enemigos, guardianes y vecinos andan con el paso de `src/paso.js`, acusan los golpes y sueltan el arma hacia atrás al desviarlos. Es solo postura: no cambia daño, alcance ni tiempos.
+
 ## Manzanas cerradas
 
 Por el pueblo solo se anda por la calle: patios, solares cercados y rendijas entre casas están tapados con muro y ahí no aparece nada.

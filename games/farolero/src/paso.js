@@ -14,13 +14,14 @@ export function prepara(R) {
 }
 // ---- La carrera del clip, muestreada una vez: giros de cada hueso y recorrido de pies, rodillas y cadera por fase
 const N = 48, DR = .21, ARM = /^(clavicle|upperarm|lowerarm|hand)_/;
+const VISTO = new WeakMap(); // el mismo clip se muestrea una vez para todos los cuerpos que lo usan
 const corre = (v) => st(1.8, 3.3, v);
 function muestrea(R) {
-  const ac = R.actions.run, B = R.bones, D = R.paso; if (!ac) return; const names = Object.keys(B).filter((n) => !/leaf|root/.test(n)), T = D.run = { n: names.map((n) => B[n]), arm: names.map((n) => ARM.test(n)), q: [], hip: [], l: [], r: [] }, s = R.scale, V = (n) => V3().setFromMatrixPosition(B[n].matrixWorld).divideScalar(s), pos = R.root.position.clone(), ry = R.root.rotation.y, my = R.model.position.y;
+  const ac = R.actions.run, B = R.bones, D = R.paso; if (!ac) return; const was0 = VISTO.get(ac.getClip()); if (was0) { D.run = { ...was0, n: was0.nom.map((n) => B[n]) }; return; } const names = Object.keys(B).filter((n) => !/leaf|root/.test(n)), T = D.run = { nom: names, n: names.map((n) => B[n]), arm: names.map((n) => ARM.test(n)), q: [], hip: [], l: [], r: [] }, s = R.scale, V = (n) => V3().setFromMatrixPosition(B[n].matrixWorld).divideScalar(s), pos = R.root.position.clone(), ry = R.root.rotation.y, my = R.model.position.y;
   R.root.position.set(0, 0, 0); R.root.rotation.y = 0; R.model.position.y = 0; const was = Object.values(B).map((o) => [o, o.quaternion.clone(), o.position.clone()]); ac.reset(); ac.setEffectiveWeight(1); ac.play(); const dur = ac.getClip().duration;
   for (let i = 0; i < N; i++) { ac.time = dur * i / N; R.mixer.update(0); R.root.updateMatrixWorld(true); T.q.push(T.n.map((o) => o.quaternion.clone())); T.hip.push((V('thigh_l').y + V('thigh_r').y) / 2); for (const n of ['l', 'r']) { const h = V('thigh_' + n), k0 = V('calf_' + n), f = V('foot_' + n), b = V('ball_' + n), w = new THREE.Quaternion(); B['foot_' + n].matrixWorld.decompose(V3(), w, V3()); T[n].push({ f, b: b.sub(f), kn: k0.sub(h.add(f).multiplyScalar(.5)), w }); } }
   T.mean = T.n.map((_, j) => { const m = new THREE.Quaternion(0, 0, 0, 0); for (const Q of T.q) { const a = Q[j], g = a.dot(T.q[0][j]) < 0 ? -1 : 1; m.x += a.x * g; m.y += a.y * g; m.z += a.z * g; m.w += a.w * g; } return m.normalize(); });
-  T.hm = T.hip.reduce((a, b) => a + b, 0) / N; T.sink = R.sole.l[0] - T.l[0].f.y; ac.stop(); for (const [o, a, b] of was) { o.quaternion.copy(a); o.position.copy(b); } R.root.position.copy(pos); R.root.rotation.y = ry; R.model.position.y = my; R.root.updateMatrixWorld(true);
+  T.hm = T.hip.reduce((a, b) => a + b, 0) / N; T.sink = R.sole.l[0] - T.l[0].f.y; ac.stop(); for (const [o, a, b] of was) { o.quaternion.copy(a); o.position.copy(b); } R.root.position.copy(pos); R.root.rotation.y = ry; R.model.position.y = my; R.root.updateMatrixWorld(true); VISTO.set(ac.getClip(), T);
 }
 const at = (A, ph) => { const x = frac(ph) * N, i = Math.floor(x); return [A[i % N], A[(i + 1) % N], x - i]; };
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
