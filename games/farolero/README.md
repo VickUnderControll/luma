@@ -74,6 +74,15 @@ Antes de publicar: no incluir matrículas, números de casa ni el nombre real de
 - `src/town/material.js`: relieve por paralaje en adoquín, piedra, ladrillo y solería (`relieve` en las calidades Ultra y Alta; es el número de pasos).
 - `src/paso.js`: andar, trotar y esprintar sin clips; la zancada sale de la velocidad real. `LLEVA` dice cómo se lleva cada familia de armas a cada velocidad.
 
+## Desvío y golpes críticos (1.3)
+
+Todo en `src/critico.js`.
+
+- **Desvío** (`V`, gatillo izquierdo o el botón del escudo con rayas): `PARRY.on` es la ventana en segundos, que crece con `parry` del arma. Fallarlo deja vendido. Cubrirse justo a tiempo sigue desviando, pero a los grandes les hace la mitad.
+- **Remate**: el que queda abierto (`open`) recibe un crítico con el ataque ligero o el fuerte. Los guardianes se abren al aturdirse.
+- **Por la espalda**: solo con el ataque fuerte y solo a sombras con cuerpo de persona; los guardianes no.
+- Mientras dura, el jugador no recibe golpes. El daño sale del golpe fuerte del arma, multiplicado en `remata()`.
+
 ## Móvil (Android)
 
 - `npm run apk -w games/farolero`: compila la versión móvil, reduce sus texturas y genera `android/app/build/outputs/apk/debug/app-debug.apk`. La versión de PC (`npm run build`, en `dist/`) no pasa por ahí.

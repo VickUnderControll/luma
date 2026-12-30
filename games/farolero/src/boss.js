@@ -60,7 +60,7 @@ export class Boss {
   get need() { return this.max * [.3, .32, .38, .44, .5][this.F.lv] * (1 + .4 * (this.stuns || 0)); }
   get stunned() { return this.state === 'stun'; }
   spot(v) { return v.setFromMatrixPosition(this.rig.bones.spine_03.matrixWorld); }
-  parried() { this.poise += this.max * .1; if (this.state === 'attack' && this.y < .05 && this.poise > this.need) this.reel(); }
+  parried(full) { this.poise += this.max * (full ? .16 : .1); if (this.state === 'attack' && this.y < .05 && this.poise > this.need) this.reel(); }
   reel() { this.poise = 0; this.stuns = (this.stuns || 0) + 1; this.seq = null; this.y = 0; this.set('stun'); this.rig.play('idle', .2, .4); this.W.audio.boom(.5); }
   jolt(n) { this.poise += n; } // golpe que no quita vida pero desequilibra
   model() {
@@ -77,7 +77,7 @@ export class Boss {
   }
   show(v) { this.on = v; this.rig.root.visible = this.pole.visible = v; if (!v) this.light.intensity = 0; }
   reset() { const [x, z] = this.home; this.pos.set(x, groundH(x, z), z); this.yaw = this.home[2] || 0; this.hp = this.max; this.ph = 1; this.state = 'wait'; this.t = 0; this.y = 0; this.cool = 1; this.poise = 0; this.cp = { ...STUN }; this.rage.value = 0; this.glow = .15; this.foot = 0; this.last = ''; this.solid = true; this.fell = this.rr = this.gone = this.sipped = false; this.dc = this.bc = this.stuns = this.calm = 0; this.seq = this.after = null; this.rig.root.visible = this.pole.visible = this.on !== false; this.rig.play('idle', .01, .5, true); }
-  set(s) { this.state = s; this.t = 0; }
+  set(s) { this.state = s; this.t = 0; this.open = s === 'stun'; } // aturdido queda abierto a un golpe crítico
   get caps() { const P = (n) => V3().setFromMatrixPosition(this.rig.bones[n].matrixWorld), q = this.sz; return [[P('pelvis'), P('Head'), .46 * q], [P('thigh_l'), P('foot_l'), .27 * q], [P('thigh_r'), P('foot_r'), .27 * q], [P('upperarm_l'), P('hand_l'), .2 * q], [P('upperarm_r'), P('hand_r'), .2 * q]]; }
 
   damage(n, p, dir, heavy, po = 1) {

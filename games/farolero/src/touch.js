@@ -13,6 +13,7 @@ const BTN = [
   ['heal', 'Curarse', ico('<path d="M10 3h4M10.8 3v5L6.5 15.5A3.6 3.6 0 0 0 9.7 21h4.6a3.6 3.6 0 0 0 3.2-5.5L13.2 8V3M8 14.5h8"/>') + '<b></b>'],
   ['lock', 'Fijar al jefe', ico('<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/>')],
   ['guard', 'Cubrirse', ico('<path d="M12 2.8 19 5v6.2c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5z"/>')],
+  ['parry', 'Desviar', ico('<path d="M10 3.2 16 5v5.4c0 3.8-2.4 6.6-6 8.2-3.6-1.6-6-4.4-6-8.2V5z"/><path d="M18.5 5.5 21.5 3M19 10h3M18.5 14.5 21.5 17"/>')],
   ['item', 'Usar objeto', ico('<path d="M9 7h6l1.2 9H7.8zM10 7V4h4v3M8 16h8v3H8z"/>') + '<b></b>'],
   ['swap', 'Cambiar de arma', ico('<path d="M4 8h13M13.5 4.5 17 8l-3.5 3.5M20 16H7M10.5 12.5 7 16l3.5 3.5"/>')],
   ['bag', 'Bolsa y diario', ico('<path d="M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2"/>')],
