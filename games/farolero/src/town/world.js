@@ -10,6 +10,7 @@ import './temples.js';
 import './sites.js';
 import { townMaterial, useFar, farU } from './material.js';
 import { Plants, SPEC } from './plants.js';
+import { Hierba } from './hierba.js';
 import { car } from '../street.js';
 import LO from '../cars_lo.json';
 
@@ -24,13 +25,13 @@ export class Town {
     this.ch = new Map(); this.free = []; this.queue = []; this.ready = []; this.anchor = V3(1e9, 0, 0); this.pa = V3(1e9, 0, 0); this.fa = V3(1e9, 0, 0); this.lampK = { value: 1 }; this.extra = []; this.dirty = 0; this.tris = 0; this.dark = { value: new THREE.Vector3() }; this.dark2 = { value: new THREE.Vector3() }; this.tick = 0;
   }
   async load(progress = () => {}) {
-    const Q = this.Q; let n = 0; const url = new URL('town/town.json', document.baseURI).href; const [J, mt] = await Promise.all([fetch(url).then((r) => r.json()), townMaterial({ size: Q.lite ? 512 : 1024, aniso: Q.lite ? Q.aniso * 2 : 8, lite: Q.lite, origin: [-900, -1100], night: this.stage.night, lamps: this.lampK, dark: this.dark, dark2: this.dark2, wet: this.stage.mojado, go: this.stage.gotea, time: this.stage.time, tick: () => progress(++n / 80) })]);
-    this.J = J; this.F = new Field(J); dress(J, this.F); this.mat = mt.m; this.zones = J.zones; for (const m of Object.values(this.stage.mats)) if (m.isMeshStandardMaterial && m.receive !== false) useFar(m);
+    const Q = this.Q; let n = 0; const url = new URL('town/town.json', document.baseURI).href; const [J, mt] = await Promise.all([fetch(url).then((r) => r.json()), townMaterial({ relieve: Q.relieve, size: Q.lite ? 512 : 1024, aniso: Q.lite ? Q.aniso * 2 : 8, lite: Q.lite, origin: [-900, -1100], night: this.stage.night, lamps: this.lampK, dark: this.dark, dark2: this.dark2, wet: this.stage.mojado, go: this.stage.gotea, time: this.stage.time, tick: () => progress(++n / 80) })]);
+    this.J = J; this.F = new Field(J); dress(J, this.F); this.mat = mt.m; this.matU = mt.U; this.zones = J.zones; for (const m of Object.values(this.stage.mats)) if (m.isMeshStandardMaterial && m.receive !== false) useFar(m);
     this.spawn = () => { // si un trozo falla se repite, y si un obrero se queda colgado se pone otro: sin esto las calles siguientes chocaban sin verse
       const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { w.job = null; this.free.push(w); if (data.ready) return; const c = this.ch.get(data.key); if (c) { c.busy = false; if (data.fail) { c.bad = (c.bad || 0) + 1; console.warn('trozo', data.key, data.fail); } else if (c.want === data.lod) this.ready.push(data); } if (data.ms) this.ms = Math.max(this.ms || 0, data.ms); };
       w.onerror = (e) => { e.preventDefault?.(); this.swap(w); }; w.postMessage({ url, o: { tiles: !Q.lite } }); return w; };
     this.workers = Array.from({ length: Q.lite ? 1 : 2 }, this.spawn);
-    this.clear(); this.colliders(); this.props(); this.shadows();
+    this.clear(); this.colliders(); this.props(); this.shadows(); if (Q.hierba) this.hierba = new Hierba(this, this.matU, { d: Q.hierba, lite: Q.lite, sun: this.stage.sunDir, sunK: this.stage.sunK });
   }
 
   swap(w) { const i = this.workers.indexOf(w); if (i < 0) return; w.terminate(); this.free = this.free.filter((q) => q !== w); const c = w.job && this.ch.get(w.job.key); if (c) { c.busy = false; c.bad = (c.bad || 0) + 1; } this.workers[i] = this.spawn(); }
@@ -167,7 +168,7 @@ export class Town {
     const h = (d.y1 - d.y0) / 2, r = Math.hypot(d.e, d.e, h) + 1; g.boundingSphere = new THREE.Sphere(V3(32, (d.y0 + d.y1) / 2, 32), r); this.drop(c); const m = c.mesh = new THREE.Mesh(g, this.mat); m.position.set(this.J.o[0] + c.i * 64, 0, this.J.o[1] + c.j * 64); m.castShadow = m.receiveShadow = true; m.name = 'trozo'; m.matrixAutoUpdate = false; m.updateMatrix(); this.group.add(m); c.twin = new THREE.Mesh(g, this.fm); c.twin.position.copy(m.position); this.fs.add(c.twin); c.lod = d.lod; c.tris = d.I.length / 3; this.tris += c.tris; this.dirty++; return true;
   }
   update(dt, P) {
-    if (P.x > 3000) { this.lamps = this.sub.lamps(P); this.lights(P, dt); return; }
+    this.hierba?.update(P); if (P.x > 3000) { this.lamps = this.sub.lamps(P); this.lights(P, dt); return; }
     this.lampK.value = this.stage.lampOn(); if (Math.hypot(P.x - this.anchor.x, P.z - this.anchor.z) > 6) { this.anchor.copy(P); this.plan(P); } else if ((this.tick += dt) > .5) { this.tick = 0; this.plan(P); const t = performance.now(); for (const w of [...this.workers]) if (w.job && t - w.job.t > 15000) this.swap(w); }
     this.pump(); if (this.ready.length) { this.attach(this.ready.shift()); if (this.ready.length > 6) this.attach(this.ready.shift()); }
     if (Math.hypot(P.x - this.pa.x, P.z - this.pa.z) > 5) { this.pa.copy(P); this.place(P); } this.lights(P, dt); const m = Math.hypot(P.x - this.fa.x, P.z - this.fa.z); if (m > 30 || (this.dirty && (this.dt = (this.dt || 0) + dt) > .6)) { this.dt = 0; this.far(P); }
@@ -175,7 +176,7 @@ export class Town {
   }
   // espera a que esté levantado lo que rodea al jugador
   // si un trozo cambia de detalle a medio hacer hay que volver a pedirlo
-  async settle(P, r, progress = () => {}) { if (P.x > 3000) { this.lamps = this.sub.lamps(P); this.lights(P, 0); this.lights(P, 1); return; } this.anchor.copy(P); this.plan(P); for (;;) { let n = 0, k = 0; for (const c of this.ch.values()) if (c.d < r) { n++; if (c.mesh) k++; } progress(n ? k / n : 1); this.pump(); while (this.ready.length) this.attach(this.ready.shift()); if (k >= n) break; if (!this.queue.length && this.free.length === this.workers.length) this.plan(P); await new Promise((q) => setTimeout(q, 15)); } this.pa.set(1e9, 0, 0); this.place(P); this.pa.copy(P); this.far(P); }
+  async settle(P, r, progress = () => {}) { if (P.x > 3000) { this.lamps = this.sub.lamps(P); this.lights(P, 0); this.lights(P, 1); return; } this.anchor.copy(P); this.plan(P); for (;;) { let n = 0, k = 0; for (const c of this.ch.values()) if (c.d < r) { n++; if (c.mesh) k++; } progress(n ? k / n : 1); this.pump(); while (this.ready.length) this.attach(this.ready.shift()); if (k >= n) break; if (!this.queue.length && this.free.length === this.workers.length) this.plan(P); await new Promise((q) => setTimeout(q, 15)); } this.pa.set(1e9, 0, 0); this.place(P); this.pa.copy(P); this.far(P); this.hierba?.update(P, true); }
   // ¿el punto cae dentro de una casa?
   inside(x, z) { if (x > 3000 && this.sub) return this.sub.inside(x, z); const J = this.J, ci = Math.floor((x - J.o[0]) / 64), cj = Math.floor((z - J.o[1]) / 64); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const c = J.C[i + '_' + j]; if (c) for (const v of c.v) if (hit(v[10], x * 100, z * 100)) return true; } if (Math.abs(x) < 75 && Math.abs(z) < 75) for (const p of this.stage?.polys || []) if (hit(p, x * 100, z * 100)) return true; return false; }
   street(x, z) { if (x > 3000 && this.sub) return this.sub.street(x, z); const a = this.F.areaAt(x, z, ['plaza', 'park', 'albero', 'pitch', 'cemetery']); if (a?.name) return a.name; const r = this.F.road(x, z); return r.d < 6 && r.n >= 0 ? this.J.names[r.n] : null; }

@@ -4,8 +4,8 @@ import { groundH } from './stage.js';
 
 // pr/minPr: resolución de partida y suelo del ajuste automático · ev: cada cuántos fotogramas se rehacen las sombras
 export const LITE = {
-  alta: { lite: true, leaves: .7, canopy: .6, shadow: 2048, pr: 2, minPr: 1, detail: .8, lamps: true, fx: .7, ev: 2, aniso: 4 },
-  media: { lite: true, leaves: .5, canopy: .5, shadow: 2048, pr: 1.75, minPr: .85, detail: .65, lamps: false, fx: .55, ev: 2, aniso: 4 },
+  alta: { lite: true, hierba: .3, leaves: .7, canopy: .6, shadow: 2048, pr: 2, minPr: 1, detail: .8, lamps: true, fx: .7, ev: 2, aniso: 4 },
+  media: { lite: true, hierba: .15, leaves: .5, canopy: .5, shadow: 2048, pr: 1.75, minPr: .85, detail: .65, lamps: false, fx: .55, ev: 2, aniso: 4 },
   baja: { lite: true, leaves: .25, canopy: .3, shadow: 1024, pr: 1.1, minPr: .65, detail: .45, lamps: false, fx: .35, ev: 3, aniso: 1 },
 };
 

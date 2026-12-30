@@ -67,6 +67,13 @@ Antes de publicar: no incluir matrículas, números de casa ni el nombre real de
 - `src/clima.js`: el tiempo (claro, nubes, lluvia, tormenta y calima), suelo mojado con charcos, rayos, pájaros, luciérnagas y ruidos sueltos. Se fija en Opciones, Tiempo. En desarrollo, `__g.W.clima.salta('lluvia')`.
 - Las partidas de versiones anteriores entran tal cual: las armas de guardianes ya vencidos que faltaran llegan como pieza para forjar.
 
+## Gráficos y movimiento (1.2)
+
+- `src/luz.js`: niebla con altura y sol (dentro de los trozos de sombreador de three) y el afinado del último pase. Cielo, luna y luz de noche, en `src/stage.js`.
+- `src/town/hierba.js`: hierba, espigas y flores en parques y campo, y matojos al pie de los muros. No crece en solerías ni en corros de pelea.
+- `src/town/material.js`: relieve por paralaje en adoquín, piedra, ladrillo y solería (`relieve` en las calidades Ultra y Alta; es el número de pasos).
+- `src/paso.js`: andar, trotar y esprintar sin clips; la zancada sale de la velocidad real. `LLEVA` dice cómo se lleva cada familia de armas a cada velocidad.
+
 ## Móvil (Android)
 
 - `npm run apk -w games/farolero`: compila la versión móvil, reduce sus texturas y genera `android/app/build/outputs/apk/debug/app-debug.apk`. La versión de PC (`npm run build`, en `dist/`) no pasa por ahí.

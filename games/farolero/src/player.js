@@ -3,6 +3,7 @@ import { Rig, sample, mixPose } from './rig.js';
 import { V3, clamp, damp, angDiff, turn, segSeg } from './util.js';
 import { groundH, collide } from './stage.js';
 import { ARMAS, SETS, power } from './arms.js';
+import { paso, preparaPaso, zancada, lleva, bracea } from './paso.js';
 
 const KNEEL = { g: [.02, .5, .34], d: [0, -1, .1], tw: 0, p: .3 }; // las dos manos en el pomo y la punta en el suelo
 const KT = {}, ktex = (n, srgb) => { if (KT[n]) return KT[n]; const x = KT[n] = new THREE.TextureLoader().load(`tex/kn_${n}.jpg`); x.flipY = false; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
@@ -12,10 +13,10 @@ export function armour(model, F, rage) {
     if (F) { const U = { uR: rage, uE: { value: new THREE.Vector3(...F.ember) } }; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uR; uniform vec3 uE;').replace('#include <emissivemap_fragment>', '{ float l0=dot(texture2D(map,vMapUv).rgb,vec3(.33)); float rim=pow(max(0.,1.-abs(dot(normalize(normal),normalize(vViewPosition)))),3.); totalEmissiveRadiance+=uE*uR*(rim*1.6+pow(1.-smoothstep(.0,.06,l0),2.)*1.3); }'); }; m.customProgramCacheKey = () => 'guardian'; } });
 }
 
-const BACK = V3();
+const BACK = V3(), RUNBR = (p) => lleva(p.arm.set, p.gv).br;
 export class Player {
   constructor(gltf, W) {
-    this.W = W; this.rig = new Rig(gltf, 1); armour(this.rig.model); W.scene.add(this.rig.root); this.pos = V3(); this.vel = V3(); this.a = V3(); this.b = V3(); this.pa = V3(); this.pb = V3(); this.arms = {}; this.buff = {}; this.hits = new Set(); this.S = SETS.espada; this.equip('espada'); this.reset();
+    this.W = W; this.rig = new Rig(gltf, 1); preparaPaso(this.rig); this.ph = 0; this.gw = 0; this.gv = 0; this.bank = 0; this.er = 0; this.br = 0; armour(this.rig.model); W.scene.add(this.rig.root); this.pos = V3(); this.vel = V3(); this.a = V3(); this.b = V3(); this.pa = V3(); this.pb = V3(); this.arms = {}; this.buff = {}; this.hits = new Set(); this.S = SETS.espada; this.equip('espada'); this.reset();
   }
   // vida: cada farola recuperada da algo; lo demás se gana gastando lumbre en las hogueras
   get max() { const s = this.W.saga; return 100 + 5 * (this.W.lights || 0) + (s ? 9 * s.lv.vida + (s.on('naranjo') ? 20 : 0) : 0); }
@@ -53,6 +54,13 @@ export class Player {
   lose(n) { n = Math.round(n * (this.W.dif?.h ?? 1) * (this.W.saga?.on('cal') ? .88 : 1)); this.hp -= n; if (this.hp > 0) return false; if (!this.last && this.W.saga?.on('panuelo')) { this.last = true; this.hp = 1; this.inv = 1.4; this.W.toast?.('Te sujeta el pañuelo de Candela', 'Por poco'); this.W.fx.sparks(this.pos.clone().setY(this.pos.y + 1.1), 40, [1, .8, .5]); return false; } this.hp = 0; this.set('dead'); this.rig.play('death', .1, 1.15, true); this.W.onDeath(); return true; }
   drain(n) { if (this.state === 'dead' || this.W.over || this.W.safe) return; this.hp -= n * (this.W.dif?.h ?? 1); if (this.hp <= 0) { this.inv = 0; this.gd = 0; this.ghost = 0; this.set('move'); this.hurt(1, this.pos.clone().add(V3(0, 0, 1)), .3); } }
 
+  // el paso sigue a la velocidad real: contra una pared, el pie se para con el cuerpo
+  camina(dt) {
+    const go = this.state === 'move' || this.state === 'heal' || this.state === 'item', v = Math.hypot(this.vel.x, this.vel.z), on = go && v > .35; this.gw = damp(this.gw, on ? 1 : 0, this.state === 'attack' || this.state === 'hurt' ? 20 : on ? 14 : 9, dt); if (go) this.gv = damp(this.gv, v, 12, dt);
+    const yr = angDiff(this.oy ?? this.yaw, this.yaw) / Math.max(dt, 1e-3); this.oy = this.yaw; this.bank = damp(this.bank, on ? clamp(-yr * v * .011, -.24, .24) : 0, 8, dt); this.er = damp(this.er, this.lock && !this.spr || this.gd ? 1 : 0, 8, dt); this.br = damp(this.br, this.lock && !this.spr || this.gd || !go ? .16 : RUNBR(this), 9, dt);
+    if (this.gw < .01) { this.ph = .1; return; } const o = this.ph; this.ph += (this.rev || 1) * v / zancada(this.gv) * dt; if (on && Math.floor(o * 2) !== Math.floor(this.ph * 2)) this.W.audio.foot();
+    paso(this.rig, { ph: this.ph, v: this.gv, w: this.gw, rev: this.rev || 1, bank: this.bank, er: this.er, lh: this.cp.lh, suelo: this.W.sub?.on ? null : groundH });
+  }
   begin(a, mv) {
     const W = this.W, S = this.S;
     if (a === 'roll' && this.st > 0) { this.use(W.saga?.on('corcho') ? 18 : 24); this.gd = 0; this.rollDir = mv.lengthSq() > .01 ? Math.atan2(mv.x, mv.z) : this.face + Math.PI; this.set('roll'); this.yaw = this.rollDir; this.rig.play('roll', .05, 2.1, true); W.audio.roll(); return true; }
@@ -66,7 +74,7 @@ export class Player {
   }
 
   update(dt, inp) {
-    const W = this.W, S = this.S, IDLE = S.idle, RUN = S.run, foe = this.lock ? W.tgt : W.aim?.(this, 6, 1.2) || W.boss; this.t += dt; this.inv = Math.max(0, (this.inv || 0) - dt); this.ghost = Math.max(0, this.ghost - dt); if (this.buf && (this.buf.t -= dt) < 0) this.buf = null; const B = this.buff; for (const q in B) if (B[q] > 0) B[q] -= dt;
+    const W = this.W, S = this.S, IDLE = S.idle, RUN = lleva(this.arm.set, Math.hypot(this.vel.x, this.vel.z)), foe = this.lock ? W.tgt : W.aim?.(this, 6, 1.2) || W.boss; this.t += dt; this.inv = Math.max(0, (this.inv || 0) - dt); this.ghost = Math.max(0, this.ghost - dt); if (this.buf && (this.buf.t -= dt) < 0) this.buf = null; const B = this.buff; for (const q in B) if (B[q] > 0) B[q] -= dt;
     if ((this.stD -= dt) < 0) this.st = Math.min(this.maxSt, this.st + (this.state === 'heal' ? 22 : this.gd ? 16 : 46) * (B.cafe > 0 ? 1.6 : 1) * (W.saga?.on('cordel') ? 1.18 : 1) * dt); if (B.mollete > 0 && this.state !== 'dead') this.hp = Math.min(this.max, this.hp + this.max * .05 * dt);
     const cy = W.cam.yaw, mv = V3(Math.sin(cy) * inp.y - Math.cos(cy) * inp.x, 0, Math.cos(cy) * inp.y + Math.sin(cy) * inp.x), mag = Math.min(1, mv.length()), toB = Math.atan2(foe.pos.x - this.pos.x, foe.pos.z - this.pos.z);
     const act = this.buf?.a; let want = RUN, w = 1, k2 = 11; const acc = V3(), was = this.gd; if (this.state !== 'move') this.gd = 0;
@@ -78,7 +86,7 @@ export class Player {
         acc.copy(mv).multiplyScalar(sp); this.vel.lerp(acc, 1 - Math.exp(-13 * dt));
         const m = Math.atan2(mv.x, mv.z), face = this.lock || this.gd; let tw = 0, rev = 1;
         if (face && !spr) { this.face = turn(this.face, this.lock ? toB : cy, 9 * dt); if (mag > .1) { let r = angDiff(this.face, m); if (Math.abs(r) > 1.75) { r = angDiff(0, r + Math.PI); rev = -1; } r = clamp(r, -1.2, 1.2); this.yaw = turn(this.yaw, this.face + r, 9 * dt); } else this.yaw = turn(this.yaw, this.face, 7 * dt); tw = clamp(angDiff(this.yaw, this.face), -1.2, 1.2); } else if (mag > .1) { this.yaw = turn(this.yaw, m, 11 * dt); this.face = this.yaw; }
-        if (mag > .1) { const run = clamp(sp / 4.6, .35, 1); this.rig.mix({ run, idle: 1 - run }, .14, rev * clamp(sp / 5, .65, 1.35)); this.foot += dt * sp; if (this.foot > 1.65) { this.foot = 0; W.audio.foot(); } } else this.rig.play('idle', .18, 1);
+        if (mag > .1) this.rev = rev; this.rig.play('idle', .18, 1);
         want = { ...(this.gd ? S.guard : this.lock || mag < .1 ? IDLE : RUN) }; want.tw = (want.tw || 0) + tw; if (this.gd) k2 = 24;
       }
     } else if (this.state === 'roll') {
@@ -91,7 +99,7 @@ export class Player {
       if (!this.evd && this.t > (A.ev || A.on[0] + (A.on[1] - A.on[0]) * .6)) { this.evd = true; W.strike?.(this, A); }
       if (act && this.t > A.on[1] + .06 && (act !== 'roll' || this.t > A.on[1] + .1)) { if (this.begin(act, mv)) this.buf = null; } else if (this.t > A.dur) this.set('move');
     } else if (this.state === 'heal' || this.state === 'item') {
-      const heal = this.state === 'heal'; if (heal && W.saga?.on('tomillo')) this.t += dt * .9; const thr = !heal && W.saga.thrown(this.it); acc.copy(mv).multiplyScalar(1.3); this.vel.lerp(acc, 1 - Math.exp(-9 * dt)); if (mag > .1) this.rig.mix({ run: .35, idle: .65 }, .15, .6); else this.rig.play('idle', .15); want = { ...IDLE, p: -.15 };
+      const heal = this.state === 'heal'; if (heal && W.saga?.on('tomillo')) this.t += dt * .9; const thr = !heal && W.saga.thrown(this.it); acc.copy(mv).multiplyScalar(1.3); this.vel.lerp(acc, 1 - Math.exp(-9 * dt)); this.rig.play('idle', .15); want = { ...IDLE, p: -.15 };
       if (heal) { if (!this.healed && this.t > .75) { this.healed = true; this.hp = Math.min(this.max, this.hp + 55 + 3 * (W.saga?.lv.luz || 0) + (W.saga?.on('aceite') ? 20 : 0)); W.audio.heal(); for (let i = 0; i < 26; i++) W.fx.ember(V3(this.pos.x, this.pos.y + .3 + i * .06, this.pos.z), 1); } if (this.t > 1.25) this.set('move'); }
       else { if (thr && this.lock) this.face = this.yaw = turn(this.face, toB, 9 * dt); if (thr) want = { ...IDLE, tw: this.t < .3 ? .9 : -.5, p: this.t < .3 ? -.1 : .25 }; if (!this.used && this.t > (thr ? .34 : .5)) { this.used = true; if (W.saga.take(this.it)) W.useItem(this.it, this); } if (this.t > (thr ? .62 : .95)) this.set('move'); }
     } else if (this.state === 'rest') { // arrodillado; cualquier movimiento lo levanta
@@ -105,9 +113,9 @@ export class Player {
     for (const q of L) if (q.solid && this.ghost <= 0) { const dx = this.pos.x - q.pos.x, dz = this.pos.z - q.pos.z, d = Math.hypot(dx, dz), m = q.rad; if (d < m && d > 1e-4) { this.pos.x = q.pos.x + dx / d * m; this.pos.z = q.pos.z + dz / d * m; } }
     collide(this.pos, .3); this.pos.y = damp(this.pos.y, groundH(this.pos.x, this.pos.z), 16, dt);
     const R = this.rig; R.root.position.copy(this.pos); R.root.rotation.y = this.yaw; R.animate(dt);
-    { const at = this.state === 'attack', q = at ? clamp((this.t - this.atk.push[0]) / (this.atk.push[1] - this.atk.push[0]), 0, 1) : 1; this.lw = damp(this.lw || 0, at ? 1 : 0, at ? 16 : 11, dt); R.legs((this.lf || 1) * (1 - 2 * q), this.lw); } this.kn = damp(this.kn, this.state === 'rest' ? 1 : 0, this.state === 'rest' ? 5 : 9, dt); R.kneel(this.kn);
+    { const at = this.state === 'attack', q = at ? clamp((this.t - this.atk.push[0]) / (this.atk.push[1] - this.atk.push[0]), 0, 1) : 1; this.lw = damp(this.lw || 0, at ? 1 : 0, at ? 16 : 11, dt); R.legs((this.lf || 1) * (1 - 2 * q), this.lw); } this.camina(dt); this.kn = damp(this.kn, this.state === 'rest' ? 1 : 0, this.state === 'rest' ? 5 : 9, dt); R.kneel(this.kn);
     this.cp = mixPose(this.cp, { lh: 0, ...want }, 1 - Math.exp(-k2 * dt)); this.w = damp(this.w, w, 16, dt);
-    if (this.w > .02) R.pose(this.cp, this.w); if (this.kn > .02) { const h = V3().setFromMatrixPosition(R.bones.hand_r.matrixWorld).add(R.axis(-.05, .03, .03, V3())); R.arm('l', h, this.kn); R.grip('l', null, this.kn); } if (this.w < .98) R.grip('r', null, 1);
+    if (this.w > .02) R.pose(this.gw > .02 ? bracea(this.cp, this.ph, this.gv, this.br, this.gw) : this.cp, this.w); if (this.kn > .02) { const h = V3().setFromMatrixPosition(R.bones.hand_r.matrixWorld).add(R.axis(-.05, .03, .03, V3())); R.arm('l', h, this.kn); R.grip('l', null, this.kn); } if (this.w < .98) R.grip('r', null, 1);
     if (this.state === 'heal' || (this.state === 'item' && !W.saga.thrown(this.it))) { const h = clamp(Math.min(this.t / .3, (1.25 - this.t) / .3), 0, 1); R.arm('l', R.axis(-.1, .02, .16, V3()).add(V3().setFromMatrixPosition(R.bones.Head.matrixWorld)), h); }
     else if (this.state === 'item') { const u = this.t, h = clamp(Math.min(u / .12, (.62 - u) / .16), 0, 1), q = clamp((u - .2) / .16, 0, 1); R.arm('l', R.axis(-.34 + .2 * q, .16 - .12 * q, -.3 + .85 * q, V3()).add(V3().setFromMatrixPosition(R.bones.Head.matrixWorld)), h); }
     R.placeWeapon(this.sword); this.sword.flex?.(dt, this); const A = this.arm; this.pa.copy(this.sa || this.sword.position); this.pb.copy(this.sb || this.sword.position);

@@ -21,8 +21,8 @@ android {
         applicationId "com.lumaseries.farolero"
         minSdkVersion rootProject.ext.minSdkVersion
         // Sube versionCode en +1 cada vez que publiques en Play Store
-        versionCode 11
-        versionName "1.1.0"
+        versionCode 12
+        versionName "1.2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

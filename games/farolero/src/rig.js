@@ -97,6 +97,8 @@ export class Rig {
     this.solve(this.bones['upperarm_' + side], this.bones['lowerarm_' + side], this.bones['hand_' + side], target, w);
   }
 
+  dobla(r, u, fw) { this.axis(r, u, fw, e); } // hacia dónde dobla la próxima articulación
+
   // Dos huesos hacia un objetivo; `e` trae hacia dónde dobla la articulación
   solve(U, L, H, target, w) {
     const S = wp(U, V3()), E = wp(L, V3()), W = wp(H, V3());
