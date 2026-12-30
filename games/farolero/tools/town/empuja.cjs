@@ -1,0 +1,22 @@
+// Empuja a alguien contra todo el borde de lo cerrado, con el juego abierto en localhost:5190. Donde se cuela, busca el punto más estrecho y lo tapa.
+//   node tools/town/empuja.cjs            cuenta por dónde se entra
+//   node tools/town/empuja.cjs tapa       además escribe tools/town/tapas.json, que lee manzanas.py
+//   detrás, parte y partes para repartir el trabajo: tapa 0 4, tapa 1 4... (escribe tapas0.json, tapas1.json...)
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: 160, height: 100 } }); await c.addInitScript(() => localStorage.setItem('farolero-q', 'baja'));
+  const p = await c.newPage(); p.setDefaultTimeout(85000); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto('http://localhost:5190/'); await p.waitForFunction(() => window.__g && __g.quest && !document.querySelector('#go').disabled);
+  const r = await p.evaluate(([tapa, K, N]) => {
+    const T = __g.town, { M, w, h } = T.pl, ab = (i, j) => i < 0 || j < 0 || i >= w || j >= h || M[j * w + i] === 1, X = [], D = [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]; let L = [], n = 0;
+    for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) if (ab(i, j) && !(ab(i + 1, j) && ab(i - 1, j) && ab(i, j + 1) && ab(i, j - 1))) L.push([i - .5 - 899, j - .5 - 1099]);
+    L = L.filter((_, i) => Math.floor(i / 400) % N === K); const run = ([x, z]) => { const O = []; for (const [a, c] of D) for (const o of [-.25, .25]) { const q = { x: x - a * 1.7 - c * o, y: 0, z: z - c * 1.7 + a * o }; if (!T.paso(q.x, q.z) || !T.paso(q.x - a, q.z - c) || T.casa(q.x, q.z)) continue; T.collide(q, .3); if (!T.paso(q.x, q.z) || T.casa(q.x, q.z)) continue; n++; let st = 0; const R = []; for (let k = 0; k < 60; k++) { R.push([q.x, q.z]); q.x += a * .1; q.z += c * .1; T.collide(q, .3); const e = R[k]; if (Math.abs(q.x - e[0]) + Math.abs(q.z - e[1]) < .015) { if (++st > 3) break; } else st = 0; } if (T.hondo(q.x, q.z) || (T.casa(q.x, q.z) && T.casa(q.x + a * .8, q.z + c * .8) && T.casa(q.x - a * .8, q.z - c * .8))) { O.push(R); if (tapa) break; } } return O; };
+    const ray = (x, z, a, c) => { let t = 3; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const s of T.hash.get((Math.floor(x / 8) + i + 800) * 4000 + Math.floor(z / 8) + j + 800)?.s || []) { const d = a * s.tz - c * s.tx; if (Math.abs(d) < 1e-6) continue; const ex = s.ax - x, ez = s.az - z, q = (ex * s.tz - ez * s.tx) / d, u = (ex * c - ez * a) / d; if (q > 0 && q < t && u > -.03 && u < s.l + .03) t = q; } return t; };
+    const log = [], mal = []; for (let v = 0; v < (tapa ? 8 : 1); v++) {
+      const E = []; for (const l of L) { const O = run(l); if (!O.length) continue; E.push(l); if (!tapa || v > 5) { mal.push(l); continue; } for (const R of O) { let best = null; for (const [x, z] of R) { if (T.hondo(x, z) || T.casa(x, z)) break; for (let k = 0; k < 24; k++) { const g = k * Math.PI / 24, a = Math.sin(g), c = Math.cos(g), t0 = ray(x, z, a, c), t1 = ray(x, z, -a, -c); if (t0 < 3 && t1 < 3 && (!best || t0 + t1 < best[0])) best = [t0 + t1, x + a * (t0 + .06), z + c * (t0 + .06), x - a * (t1 + .06), z - c * (t1 + .06)]; } } if (best) { const s = best.slice(1); X.push(s.map((q) => +q.toFixed(2))); T.seg(...s, 99, true); } else mal.push(l); } }
+      log.push(E.length); if (!E.length) break; L = tapa ? [...new Map(E.flatMap(([x, z]) => (v ? [0] : [-1, 0, 1]).flatMap((i) => (v ? [0] : [-1, 0, 1]).map((j) => [x + i, z + j]))).map((q) => [q.join(), q])).values()] : L;
+    }
+    const U = []; for (const l of mal) if (!U.some((u) => Math.hypot(u[0] - l[0], u[1] - l[1]) < 4)) U.push(l); return { n, log, X, U };
+  }, [process.argv[2] === 'tapa', +process.argv[3] || 0, +process.argv[4] || 1]); console.log('empujones', r.n, 'entran', r.log.join(' > '), 'tapas', r.X.length, 'sitios', r.U.length, JSON.stringify(r.U.slice(0, 30)));
+  if (process.argv[2] === 'tapa') { const f = path.join(__dirname, `tapas${process.argv[3] || ''}.json`), o = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : []; fs.writeFileSync(f, JSON.stringify([...o, ...r.X])); console.log('largos', r.X.map((s) => +Math.hypot(s[0] - s[2], s[1] - s[3]).toFixed(1)).sort((a, b) => b - a).slice(0, 25).join(' ')); }
+  await b.close();
+})();

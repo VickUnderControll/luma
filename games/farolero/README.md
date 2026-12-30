@@ -76,12 +76,22 @@ Antes de publicar: no incluir matrículas, números de casa ni el nombre real de
 
 ## Desvío y golpes críticos (1.3)
 
-Las reglas están en `src/critico.js`; los movimientos (golpe fuerte de cada arma, desvío, remates y cómo reacciona la víctima), en `src/cuerpo.js`.
+Las reglas están en `src/critico.js`; los movimientos, en `src/esgrima.js` (con los clips de `src/esgrima.datos.js`), que los apunta y los ajusta a cada arma.
+
+- **Combo fuerte**: tres golpes distintos por arma (`CADENA` en `src/esgrima.js`). El segundo cuesta y pega un 15 % menos, el tercero un 20 % más; el primero conserva los números de siempre.
 
 - **Desvío** (`V`, gatillo izquierdo o el botón del escudo con rayas): `PARRY.on` es la ventana en segundos, que crece con `parry` del arma. Fallarlo deja vendido. Cubrirse justo a tiempo sigue desviando, pero a los grandes les hace la mitad.
 - **Remate**: el que queda abierto (`open`) recibe un crítico con el ataque ligero o el fuerte. Los guardianes se abren al aturdirse.
 - **Por la espalda**: solo con el ataque fuerte y solo a sombras con cuerpo de persona; los guardianes no.
 - Mientras dura, el jugador no recibe golpes. El daño sale del golpe fuerte del arma, multiplicado en `remata()`.
+
+## Manzanas cerradas
+
+Por el pueblo solo se anda por la calle: patios, solares cercados y rendijas entre casas están tapados con muro y ahí no aparece nada.
+
+- `public/town/paso.bin`: plano de paso, 1 m por casilla. Lo usan `Town.paso()` e `inside()`, y por ellos `W.free`, las apariciones y el rescate de quien se queda encerrado.
+- Para rehacerlo si cambia el pueblo, con el juego abierto en el puerto 5190: `node tools/town/plano.cjs plano.json` (con los muros añadidos quitados), `python3 tools/town/manzanas.py plano.json` y `node tools/town/empuja.cjs`, que empuja contra todo el borde y dice por dónde se entra.
+- Un paso de misión con `pared: true` se cuelga de la fachada a la calle más próxima a sus coordenadas (`Misiones.fachada`).
 
 ## Móvil (Android)
 

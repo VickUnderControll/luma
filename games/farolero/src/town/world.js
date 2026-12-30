@@ -25,8 +25,8 @@ export class Town {
     this.ch = new Map(); this.free = []; this.queue = []; this.ready = []; this.anchor = V3(1e9, 0, 0); this.pa = V3(1e9, 0, 0); this.fa = V3(1e9, 0, 0); this.lampK = { value: 1 }; this.extra = []; this.dirty = 0; this.tris = 0; this.dark = { value: new THREE.Vector3() }; this.dark2 = { value: new THREE.Vector3() }; this.tick = 0;
   }
   async load(progress = () => {}) {
-    const Q = this.Q; let n = 0; const url = new URL('town/town.json', document.baseURI).href; const [J, mt] = await Promise.all([fetch(url).then((r) => r.json()), townMaterial({ relieve: Q.relieve, size: Q.lite ? 512 : 1024, aniso: Q.lite ? Q.aniso * 2 : 8, lite: Q.lite, origin: [-900, -1100], night: this.stage.night, lamps: this.lampK, dark: this.dark, dark2: this.dark2, wet: this.stage.mojado, go: this.stage.gotea, time: this.stage.time, tick: () => progress(++n / 80) })]);
-    this.J = J; this.F = new Field(J); dress(J, this.F); this.mat = mt.m; this.matU = mt.U; this.zones = J.zones; for (const m of Object.values(this.stage.mats)) if (m.isMeshStandardMaterial && m.receive !== false) useFar(m);
+    const Q = this.Q; let n = 0; const url = new URL('town/town.json', document.baseURI).href; const [J, pb, mt] = await Promise.all([fetch(url).then((r) => r.json()), fetch(new URL('town/paso.bin', document.baseURI).href).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null), townMaterial({ relieve: Q.relieve, size: Q.lite ? 512 : 1024, aniso: Q.lite ? Q.aniso * 2 : 8, lite: Q.lite, origin: [-900, -1100], night: this.stage.night, lamps: this.lampK, dark: this.dark, dark2: this.dark2, wet: this.stage.mojado, go: this.stage.gotea, time: this.stage.time, tick: () => progress(++n / 80) })]);
+    this.J = J; this.F = new Field(J); this.plano(pb); dress(J, this.F); this.mat = mt.m; this.matU = mt.U; this.zones = J.zones; for (const m of Object.values(this.stage.mats)) if (m.isMeshStandardMaterial && m.receive !== false) useFar(m);
     this.spawn = () => { // si un trozo falla se repite, y si un obrero se queda colgado se pone otro: sin esto las calles siguientes chocaban sin verse
       const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { w.job = null; this.free.push(w); if (data.ready) return; const c = this.ch.get(data.key); if (c) { c.busy = false; if (data.fail) { c.bad = (c.bad || 0) + 1; console.warn('trozo', data.key, data.fail); } else if (c.want === data.lod) this.ready.push(data); } if (data.ms) this.ms = Math.max(this.ms || 0, data.ms); };
       w.onerror = (e) => { e.preventDefault?.(); this.swap(w); }; w.postMessage({ url, o: { tiles: !Q.lite } }); return w; };
@@ -46,7 +46,7 @@ export class Town {
     this.obb = (x, z, a, w, d) => { const o = { x, z, s: Math.sin(a), c: Math.cos(a), w, d }, q = new Set(), R = Math.hypot(w, d) + 1; for (const u of [-R, 0, R]) for (const v of [-R, 0, R]) { const c = at(x + u, z + v); if (!q.has(c)) { q.add(c); c.b.push(o); } } return o; };
     for (const C of Object.values(J.C)) {
       for (const v of C.v = C.v.filter((v) => !isCut(v, true))) for (let i = 0; i < v[12].length; i += 6) { // los volúmenes sustituidos por un monumento chocan con la forma de este
-        const w = v[12]; if (w[i + 4] !== 2) seg(w[i] / 100, w[i + 1] / 100, w[i + 2] / 100, w[i + 3] / 100, v[1] / 100 + v[0] / 100); }
+        const w = v[12]; /* las medianeras también: alguna queda al aire y por ahí se entraba en la casa */ seg(w[i] / 100, w[i + 1] / 100, w[i + 2] / 100, w[i + 3] / 100, v[1] / 100 + v[0] / 100); }
       for (const t of C.t) seg(t[0] / 100, t[1] / 100, t[2] / 100, t[3] / 100, this.F.ground(t[0] / 100, t[1] / 100) + 2.4, true); for (const t of C.p) seg(t[0] / 100, t[1] / 100, t[2] / 100, t[3] / 100, 7);
       for (const [x, z, r, k] of C.a) this.circle(x / 100, z / 100, k === 5 ? .3 : k === 0 ? .14 : k === 3 ? .3 : .24, k === 0 || k === 5 || k === 3); for (const [x, z, , k] of C.l) if (k !== 2) this.circle(x / 100, z / 100, .2, true);
       for (const [x, z] of C.o || []) this.circle(x / 100, z / 100, .1, true, 1);
@@ -56,9 +56,23 @@ export class Town {
     for (const [ax, az, bx, bz, h] of this.stage?.solids || []) seg(ax, az, bx, bz, h);
     for (const m of settleMarks(this.F)) { const c = Math.cos(m.a || 0), k = Math.sin(m.a || 0), g = this.F.y(m.x, m.z); for (const [u, v, w, d] of m.solid || []) { const x = m.x + u * c - v * k, z = m.z + u * k + v * c; if (d === undefined) this.circle(x, z, w, w < .4, g + 3); else { this.obb(x, z, -(m.a || 0), w, d); const P = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, b]) => [m.x + (u + a) * c - (v + b) * k, m.z + (u + a) * k + (v + b) * c]); for (let i = 0; i < 4; i++) seg(...P[i], ...P[(i + 1) % 4], g + 3); } } }
   }
+  cruza(ax, az, bx, bz) {
+    const vx = bx - ax, vz = bz - az; if (Math.abs(vx) + Math.abs(vz) < 1e-5) return false; const k0 = key(Math.floor(ax / CELL), Math.floor(az / CELL)), k1 = key(Math.floor(bx / CELL), Math.floor(bz / CELL));
+    for (const k of k0 === k1 ? [k0] : [k0, k1]) for (const s of this.hash.get(k)?.s || []) { const d0 = (ax - s.ax) * s.tz - (az - s.az) * s.tx, d1 = (bx - s.ax) * s.tz - (bz - s.az) * s.tx; if (d0 > 0 === d1 > 0 || (!s.two && d0 <= 0)) continue; const f = d0 / (d0 - d1), t = (ax + vx * f - s.ax) * s.tx + (az + vz * f - s.az) * s.tz; if (t > -.02 && t < s.l + .02) return true; }
+    return false;
+  }
+  // plano de paso (lo saca tools/town/manzanas.py): 1 donde se llega andando desde la plaza; patios, solares cercados y huecos entre casas son 0
+  plano(b) {
+    if (!b || b.byteLength < 8) return; const d = new Uint8Array(b), w = d[0] | d[1] << 8, h = d[2] | d[3] << 8, M = new Uint8Array(w * h); let p = 0, on = 0;
+    for (let i = 4; i < d.length;) { let n = 0, k = 0, c; do { c = d[i++]; n |= (c & 127) << k; k += 7; } while (c & 128); if (on) M.fill(1, p, p + n); p += n; on ^= 1; } if (p === w * h) this.pl = { M, w, h };
+  }
+  paso(x, z) { const P = this.pl; if (!P || x > 3000) return true; const i = Math.floor(x + 900), j = Math.floor(z + 1100); return i < 0 || j < 0 || i >= P.w || j >= P.h || P.M[j * P.w + i] === 1; }
+  hondo(x, z) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (this.paso(x + a, z + b)) return false; return true; } // bien dentro de lo cerrado, no en su borde
+  // la casilla abierta más próxima, para sacar a alguien del corazón de una manzana
+  fuera(x, z) { const P = this.pl; if (this.paso(x, z)) return [x, z]; let b = null, m = 1e9; const i0 = Math.floor(x + 900), j0 = Math.floor(z + 1100); for (let r = 1; r < 400 && r * r <= m; r++) for (let k = -r; k <= r; k++) for (const [i, j] of [[i0 + k, j0 - r], [i0 + k, j0 + r], [i0 - r, j0 + k], [i0 + r, j0 + k]]) { const d = (i - i0) ** 2 + (j - j0) ** 2; if (d < m && i >= 0 && j >= 0 && i < P.w && j < P.h && P.M[j * P.w + i]) { m = d; b = [i - 899.5, j - 1099.5]; } } return b || [x, z]; }
   collide(p, r, big) {
     if (p.x > 3000 && this.sub) return this.sub.collide(p, r, big);
-    for (let it = 0; it < 2; it++) {
+    let mx = 0, mz = 0; for (let it = 0; it < 2; it++) { mx = p.x; mz = p.z;
       const seen = new Set(), i0 = Math.floor((p.x - r) / CELL), i1 = Math.floor((p.x + r) / CELL), j0 = Math.floor((p.z - r) / CELL), j1 = Math.floor((p.z + r) / CELL);
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const c = this.hash.get(key(i, j)); if (!c) continue;
@@ -67,6 +81,8 @@ export class Town {
         for (const o of c.b) { if (o.off || seen.has(o)) continue; seen.add(o); const dx = p.x - o.x, dz = p.z - o.z; let u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; const cu = clamp(u, -o.w, o.w), cv = clamp(v, -o.d, o.d), eu = u - cu, ev = v - cv, d = Math.hypot(eu, ev); if (d >= r) continue; if (d > 1e-4) { u = cu + eu / d * r; v = cv + ev / d * r; } else { const a = o.w - Math.abs(u), b = o.d - Math.abs(v); if (a < b) u = Math.sign(u || 1) * (o.w + r); else v = Math.sign(v || 1) * (o.d + r); } p.x = o.x + u * o.c + v * o.s; p.z = o.z - u * o.s + v * o.c; }
       }
     }
+    // si a la segunda sigue empujado es que está apretado entre dos paredes, y si el paso ha cruzado una es que la esquina lo ha escupido al otro lado: vuelve a donde cabía
+    if (p.qx !== undefined && Math.hypot(p.qx - p.x, p.qz - p.z) < 1 && (Math.hypot(p.x - mx, p.z - mz) > .03 || this.cruza(p.qx, p.qz, p.x, p.z))) { p.x = p.qx; p.z = p.qz; } else { p.qx = p.x; p.qz = p.z; }
     const e = this.lim(p.x, p.z) - r; if (e < 0) { const [gx, gz] = this.grad(p.x, p.z); p.x -= gx * e; p.z -= gz * e; this.edge = 2; }
   }
   // metros que faltan hasta el final del mapa: 118 m más allá de la última casa o el borde del plano
@@ -178,6 +194,7 @@ export class Town {
   // si un trozo cambia de detalle a medio hacer hay que volver a pedirlo
   async settle(P, r, progress = () => {}) { if (P.x > 3000) { this.lamps = this.sub.lamps(P); this.lights(P, 0); this.lights(P, 1); return; } this.anchor.copy(P); this.plan(P); for (;;) { let n = 0, k = 0; for (const c of this.ch.values()) if (c.d < r) { n++; if (c.mesh) k++; } progress(n ? k / n : 1); this.pump(); while (this.ready.length) this.attach(this.ready.shift()); if (k >= n) break; if (!this.queue.length && this.free.length === this.workers.length) this.plan(P); await new Promise((q) => setTimeout(q, 15)); } this.pa.set(1e9, 0, 0); this.place(P); this.pa.copy(P); this.far(P); this.hierba?.update(P, true); }
   // ¿el punto cae dentro de una casa?
-  inside(x, z) { if (x > 3000 && this.sub) return this.sub.inside(x, z); const J = this.J, ci = Math.floor((x - J.o[0]) / 64), cj = Math.floor((z - J.o[1]) / 64); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const c = J.C[i + '_' + j]; if (c) for (const v of c.v) if (hit(v[10], x * 100, z * 100)) return true; } if (Math.abs(x) < 75 && Math.abs(z) < 75) for (const p of this.stage?.polys || []) if (hit(p, x * 100, z * 100)) return true; return false; }
+  inside(x, z) { return !this.paso(x, z) || this.casa(x, z); }
+  casa(x, z) { if (x > 3000 && this.sub) return this.sub.inside(x, z); const J = this.J, ci = Math.floor((x - J.o[0]) / 64), cj = Math.floor((z - J.o[1]) / 64); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const c = J.C[i + '_' + j]; if (c) for (const v of c.v) if (hit(v[10], x * 100, z * 100)) return true; } if (Math.abs(x) < 75 && Math.abs(z) < 75) for (const p of this.stage?.polys || []) if (hit(p, x * 100, z * 100)) return true; return false; }
   street(x, z) { if (x > 3000 && this.sub) return this.sub.street(x, z); const a = this.F.areaAt(x, z, ['plaza', 'park', 'albero', 'pitch', 'cemetery']); if (a?.name) return a.name; const r = this.F.road(x, z); return r.d < 6 && r.n >= 0 ? this.J.names[r.n] : null; }
 }
