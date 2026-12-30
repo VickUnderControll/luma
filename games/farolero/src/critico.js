@@ -1,6 +1,7 @@
 // Desvío con botón propio y golpes críticos: por la espalda y al que se ha quedado abierto. Quien los sufre se queda sujeto hasta que acaba.
 import { V3, angDiff, clamp, damp, turn } from './util.js';
-import { critica, victima } from './cuerpo.js';
+import { victima } from './cuerpo.js';
+import { mata } from './esgrima.js';
 
 // el desvío barre de dentro afuera; solo cuenta el tramo de en medio y fallarlo deja vendido. Los movimientos están en cuerpo.js
 export const PARRY = { dur: .74, on: [.05, .29], st: 12 };
@@ -15,7 +16,7 @@ export function presa(W, P, heavy) {
   } return best;
 }
 export function empieza(P, { q, to, espalda }) {
-  P.pre = { q, espalda, to, d0: Math.hypot(q.pos.x - P.pos.x, q.pos.z - P.pos.z), d1: q.rad + (q.boss ? .75 : .5) + (LEJOS[P.arm.set] || 0), n: 0 }; q.open = false; q.sujeta?.(victima(P.arm.set, espalda)); P.set('crit'); P.gd = 0; P.vel.set(0, 0, 0); P.use(18); P.rig.play('idle', .1, 1); P.lf = -1; const [L, pasos] = critica(P.arm.set, P.S.idle); P.cu.empieza(L, pasos);
+  P.pre = { q, espalda, to, d0: Math.hypot(q.pos.x - P.pos.x, q.pos.z - P.pos.z), d1: q.rad + (q.boss ? .75 : .5) + (LEJOS[P.arm.set] || 0), n: 0 }; q.open = false; q.sujeta?.(victima(P.arm.set, espalda)); P.set('crit'); P.gd = 0; P.vel.set(0, 0, 0); P.use(18); P.rig.play('idle', .1, 1); P.lf = -1; P.lleva(mata(P.arm.set, espalda));
 }
 // devuelve true al terminar
 export function remata(P, dt) {
