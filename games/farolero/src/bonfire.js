@@ -69,7 +69,7 @@ export class Bonfires {
     return best || { x: x + s * 2.2 - c * 1.4, z: zz + c * 2.2 + s * 1.4, bad: true };
   }
   move(f) {
-    this.cur = f; const g = this.g, e = .7, n = V3(groundH(f.x - e, f.z) - groundH(f.x + e, f.z), 2 * e, groundH(f.x, f.z - e) - groundH(f.x, f.z + e)).normalize(); g.position.set(f.x, f.y, f.z); this.ash.quaternion.setFromUnitVectors(V3(0, 1, 0), n); this.hot.quaternion.copy(this.ash.quaternion); this.k = this.lit(f) ? 1 : 0; this.light?.position.set(f.x, f.y + .95, f.z);
+    this.cur = f; const g = this.g, e = .7, n = V3(groundH(f.x - e, f.z) - groundH(f.x + e, f.z), 2 * e, groundH(f.x, f.z - e) - groundH(f.x, f.z + e)).normalize(); g.position.set(f.x, f.y, f.z); this.ash.quaternion.setFromUnitVectors(V3(0, 1, 0), n); this.hot.quaternion.copy(this.ash.quaternion); this.k = this.lit(f) ? 1 : 0; this.ash.material.color.setScalar(f.zone.sub ? .42 : 1); this.light?.position.set(f.x, f.y + .95, f.z);
     const p = this.pool.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(f.x + p.getX(i), f.z + p.getZ(i)) - f.y + .035); p.needsUpdate = true; this.pool.position.set(f.x, f.y, f.z);
   }
   frame(dt) {
