@@ -76,7 +76,7 @@ Antes de publicar: no incluir matrículas, números de casa ni el nombre real de
 
 ## Desvío y golpes críticos (1.3)
 
-Todo en `src/critico.js`.
+Las reglas están en `src/critico.js`; los movimientos (golpe fuerte de cada arma, desvío, remates y cómo reacciona la víctima), en `src/cuerpo.js`.
 
 - **Desvío** (`V`, gatillo izquierdo o el botón del escudo con rayas): `PARRY.on` es la ventana en segundos, que crece con `parry` del arma. Fallarlo deja vendido. Cubrirse justo a tiempo sigue desviando, pero a los grandes les hace la mitad.
 - **Remate**: el que queda abierto (`open`) recibe un crítico con el ataque ligero o el fuerte. Los guardianes se abren al aturdirse.

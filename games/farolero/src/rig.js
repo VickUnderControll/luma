@@ -91,26 +91,32 @@ export class Rig {
     this.rotW(this.bones.Head, q.setFromAxisAngle(UP, -yaw * 0.75));
   }
 
-  arm(side, target, w = 1) {
+  arm(side, target, w = 1, co) {
     if (w <= 0.001) return;
-    this.axis(side === 'r' ? 0.7 : -0.7, -1, -0.45, e);
-    this.solve(this.bones['upperarm_' + side], this.bones['lowerarm_' + side], this.bones['hand_' + side], target, w);
+    co ? this.axis(side === 'r' ? co[0] : -co[0], co[1], co[2], e) : this.axis(side === 'r' ? 0.7 : -0.7, -1, -0.45, e);
+    this.solve(this.bones['upperarm_' + side], this.bones['lowerarm_' + side], this.bones['hand_' + side], target, w, co && side);
   }
 
   dobla(r, u, fw) { this.axis(r, u, fw, e); } // hacia dónde dobla la próxima articulación
 
   // Dos huesos hacia un objetivo; `e` trae hacia dónde dobla la articulación
-  solve(U, L, H, target, w) {
+  // con `m`, el codo recuerda dónde iba y gira poco a poco, y el hombro pasa siempre por delante: nunca da la vuelta de golpe
+  solve(U, L, H, target, w, m) {
     const S = wp(U, V3()), E = wp(L, V3()), W = wp(H, V3());
     const l1 = S.distanceTo(E), l2 = E.distanceTo(W);
     const T = V3().lerpVectors(W, target, w);
     if (w < .999) { const m = E.clone().sub(V3().addVectors(S, W).multiplyScalar(.5)), n = m.length(); if (n > .02 * this.scale) e.normalize().lerp(m.divideScalar(n), 1 - w); } // a medio peso, la articulación sale de donde estaba: sin tirones
     d.subVectors(T, S); const dist = clamp(d.length(), Math.abs(l1 - l2) + 0.02, l1 + l2 - 0.004); d.normalize();
-    e.addScaledVector(d, -e.dot(d)).normalize();
+    e.addScaledVector(d, -e.dot(d)); const el = e.length(); e.normalize();
+    if (m) {
+      const y = this.root.rotation.y, M = this.codo ||= {}, p = M[m] && M[m].clone().applyAxisAngle(UP, y); if (p) { p.addScaledVector(d, -p.dot(d)); if (p.length() > .05) { p.normalize(); const g = Math.atan2(V3().crossVectors(p, e).dot(d), p.dot(e)), mx = 11 * (this.cdt || .016) * clamp(el * 2.5, .15, 1); if (Math.abs(g) > mx) e.copy(p.applyAxisAngle(d, Math.sign(g) * mx)); } }
+      M[m] = e.clone().applyAxisAngle(UP, -y);
+    }
     const ca = clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1);
     const E2 = S.clone().addScaledVector(d, l1 * ca).addScaledVector(e, l1 * Math.sqrt(1 - ca * ca));
     const T2 = S.clone().addScaledVector(d, dist), q = new THREE.Quaternion();
-    this.rotW(U, q.setFromUnitVectors(a.subVectors(E, S).normalize(), b.subVectors(E2, S).normalize()));
+    a.subVectors(E, S).normalize(); b.subVectors(E2, S).normalize();
+    if (m) { const v = (m === 'r' ? this.axis(.5, -.1, .85, V3()) : this.axis(-.6, .15, .75, V3())).normalize(), q2 = new THREE.Quaternion().setFromUnitVectors(a, v); q.setFromUnitVectors(v, b).multiply(q2); this.rotW(U, (this.cdw ?? 1) > .99 ? q : new THREE.Quaternion().setFromUnitVectors(a, b).slerp(q, this.cdw)); } else this.rotW(U, q.setFromUnitVectors(a, b));
     wp(L, E); wp(H, W);
     this.rotW(L, q.setFromUnitVectors(a.subVectors(W, E).normalize(), b.subVectors(T2, E).normalize()));
   }
@@ -174,13 +180,13 @@ export class Rig {
     const s = this.scale, pel = wp(this.bones.pelvis, V3());
     const g = this.axis(p.g[0] * s, p.g[1] * s, p.g[2] * s, V3()).add(pel);
     const dir = this.axis(p.d[0], p.d[1], p.d[2], V3()).normalize(), ca = p.ca || 0;
-    this.arm('r', g, w * (1 - ca)); // `ca`: cuánto manda el brazo del clip
+    this.arm('r', g, w * (1 - ca), p.co); // `ca`: cuánto manda el brazo del clip
     if (p.hom > 0) { wp(this.bones.hand_r, c); const h = wp(this.bones.upperarm_r, V3()).add(this.axis(-.02 * s, .135 * s, -.02 * s, V3())).sub(c).normalize(); dir.lerp(h, p.hom).normalize(); } // el palo descansa en el hombro
     if (ca > 0 && p.na) { this.handAxes('r', a, b); dir.lerp(a.clone(), p.na * ca).normalize(); } // y cuánto sigue el arma a la muñeca
     this.grip('r', dir, w);
     if (p.lh > 0.01) {
-      wp(this.bones.hand_r, g).addScaledVector(dir, -0.4 * s);
-      this.arm('l', g, p.lh * w); this.grip('l', dir, p.lh * w);
+      wp(this.bones.hand_r, g).addScaledVector(dir, -(p.sep ?? .4) * s);
+      this.arm('l', g, p.lh * w, p.co); this.grip('l', dir, p.lh * w);
     }
   }
 }
@@ -192,7 +198,8 @@ export function sample(keys, t) {
   if (B.e === 'in') k = k * k; else if (B.e === 'out') k = 1 - (1 - k) * (1 - k); else if (B.e !== 'lin') k = k * k * (3 - 2 * k);
   return mixPose(A, B, k);
 }
+const CODO = [.7, -1, -.45];
 export function mixPose(A, B, k) {
   const m = (x, y) => x + (y - x) * k;
-  return { g: A.g.map((v, i) => m(v, B.g[i])), d: A.d.map((v, i) => m(v, B.d[i])), tw: m(A.tw || 0, B.tw || 0), p: m(A.p || 0, B.p || 0), lh: m(A.lh || 0, B.lh || 0) };
+  return { g: A.g.map((v, i) => m(v, B.g[i])), d: A.d.map((v, i) => m(v, B.d[i])), tw: m(A.tw || 0, B.tw || 0), p: m(A.p || 0, B.p || 0), lh: m(A.lh || 0, B.lh || 0), sep: m(A.sep ?? .4, B.sep ?? .4), co: A.co || B.co ? CODO.map((v, i) => m(A.co?.[i] ?? v, B.co?.[i] ?? v)) : undefined };
 }

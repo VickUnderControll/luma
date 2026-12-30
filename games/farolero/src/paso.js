@@ -8,7 +8,7 @@ const mix = (v) => { const a = clamp((v - 1.6) / 2.7, 0, 1), b = clamp((v - 4.3)
 const st = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, frac = (x) => x - Math.floor(x);
 export const zancada = (v) => (v < 1.6 ? .5 + v * .45 : mix(v)(1.22, 3, 4.6)); // metros por ciclo de dos pasos
 
-function prepara(R) {
+export function prepara(R) {
   const B = R.bones, D = R.paso = { base: BASE.map((n) => [B[n], B[n].quaternion.clone()]).filter(([o]) => o), foot: {} };
   R.model.traverse((o) => { if (!o.isSkinnedMesh || D.l1) return; const K = o.skeleton, M = (n) => K.boneInverses[K.bones.findIndex((x) => x.name === n)].clone().invert(), p = (n) => V3().setFromMatrixPosition(M(n)); D.l1 = p('thigh_l').distanceTo(p('calf_l')); D.l2 = p('calf_l').distanceTo(p('foot_l')); for (const n of ['l', 'r']) { D.foot[n] = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(M('foot_' + n))); D.fl = p('foot_l').distanceTo(p('ball_l')); } });
 }

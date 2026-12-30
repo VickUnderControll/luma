@@ -5,6 +5,7 @@ import { groundH, collide } from './stage.js';
 import { ARMAS, SETS, power } from './arms.js';
 import { paso, preparaPaso, zancada, lleva, bracea } from './paso.js';
 import { PARRY, presa, empieza, remata } from './critico.js';
+import { Cuerpo, curva, fuerte, para, abre } from './cuerpo.js';
 
 const KNEEL = { g: [.02, .5, .34], d: [0, -1, .1], tw: 0, p: .3 }; // las dos manos en el pomo y la punta en el suelo
 const KT = {}, ktex = (n, srgb) => { if (KT[n]) return KT[n]; const x = KT[n] = new THREE.TextureLoader().load(`tex/kn_${n}.jpg`); x.flipY = false; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
@@ -17,7 +18,7 @@ export function armour(model, F, rage) {
 const BACK = V3(), RUNBR = (p) => lleva(p.arm.set, p.gv).br;
 export class Player {
   constructor(gltf, W) {
-    this.W = W; this.rig = new Rig(gltf, 1); preparaPaso(this.rig); this.ph = 0; this.gw = 0; this.gv = 0; this.bank = 0; this.er = 0; this.br = 0; armour(this.rig.model); W.scene.add(this.rig.root); this.pos = V3(); this.vel = V3(); this.a = V3(); this.b = V3(); this.pa = V3(); this.pb = V3(); this.arms = {}; this.buff = {}; this.hits = new Set(); this.S = SETS.espada; this.equip('espada'); this.reset();
+    this.W = W; this.rig = new Rig(gltf, 1); preparaPaso(this.rig); this.cu = new Cuerpo(this.rig); this.ph = 0; this.gw = 0; this.gv = 0; this.bank = 0; this.er = 0; this.br = 0; armour(this.rig.model); W.scene.add(this.rig.root); this.pos = V3(); this.vel = V3(); this.a = V3(); this.b = V3(); this.pa = V3(); this.pb = V3(); this.arms = {}; this.buff = {}; this.hits = new Set(); this.S = SETS.espada; this.equip('espada'); this.reset();
   }
   // vida: cada farola recuperada da algo; lo demás se gana gastando lumbre en las hogueras
   get max() { const s = this.W.saga; return 100 + 5 * (this.W.lights || 0) + (s ? 9 * s.lv.vida + (s.on('naranjo') ? 20 : 0) : 0); }
@@ -42,7 +43,7 @@ export class Player {
     if (this.inv > 0 || this.ghost > 0) return false;
     const W = this.W, d = V3().subVectors(this.pos, from).setY(0).normalize(), back = Math.cos(Math.atan2(-d.x, -d.z) - this.face);
     if (this.state === 'parry' && !this.ok && who && !hard && dmg > 0 && back > 0 && this.t > PARRY.on[0] && this.t < PARRY.on[0] + (PARRY.on[1] - PARRY.on[0]) * Math.min(1.4, this.arm.parry || 1) * (W.saga?.on('cabo') ? 1.25 : 1)) { // desvío con su botón: arriesga más y abre del todo
-      const at = this.sword.localToWorld(V3(0, .5, 0)); this.ok = true; this.inv = .5; W.fx.sparks(at, 46, [1, .85, .5]); W.fx.stop = .16; W.fx.shake = .4; W.audio.parry(); who.parried?.(true); W.onParry?.(who); this.st = Math.min(this.maxSt, this.st + 24); return true; }
+      const at = this.sword.localToWorld(V3(0, .5, 0)); this.ok = true; this.cu.L = abre(this.arm.set, this.t, { ...this.cu.c, ...this.cp }, this.S.idle); this.inv = .5; W.fx.sparks(at, 46, [1, .85, .5]); W.fx.stop = .16; W.fx.shake = .4; W.audio.parry(); who.parried?.(true); W.onParry?.(who); this.st = Math.min(this.maxSt, this.st + 24); return true; }
     if (this.gd > 0 && this.state === 'move' && back > .1 && dmg > 0 && !hard) { // en guardia y de cara; lo rojo no se para
       const at = this.sword.localToWorld(V3(0, .5, 0));
       if (this.gd < .2 * (this.arm.parry || 1) * (W.saga?.on('cabo') ? 1.35 : 1) && who) { this.inv = .35; W.fx.sparks(at, 34, [1, .85, .5]); W.fx.stop = .13; W.fx.shake = .35; W.audio.parry(); who.parried?.(); W.onParry?.(who); this.st = Math.min(this.maxSt, this.st + 18); return true; }
@@ -67,10 +68,10 @@ export class Player {
   begin(a, mv) {
     const W = this.W, S = this.S;
     if (a === 'roll' && this.st > 0) { this.use(W.saga?.on('corcho') ? 18 : 24); this.gd = 0; this.rollDir = mv.lengthSq() > .01 ? Math.atan2(mv.x, mv.z) : this.face + Math.PI; this.set('roll'); this.yaw = this.rollDir; this.rig.play('roll', .05, 2.1, true); W.audio.roll(); return true; }
-    if (a === 'parry' && this.st > 0) { this.use(PARRY.st); this.set('parry'); this.ok = this.sw = false; this.gd = 0; this.pk = PARRY.keys(S.idle); if (!this.lock) { const q = W.aim?.(this, 4, 1.2); if (q) this.face = Math.atan2(q.pos.x - this.pos.x, q.pos.z - this.pos.z); } this.yaw = this.face; this.rig.play('idle', .1, 1); return true; }
+    if (a === 'parry' && this.st > 0) { this.use(PARRY.st); this.set('parry'); this.ok = this.sw = false; this.gd = 0; this.cu.empieza(...para(this.arm.set, S.idle)); if (!this.lock) { const q = W.aim?.(this, 4, 1.2); if (q) this.face = Math.atan2(q.pos.x - this.pos.x, q.pos.z - this.pos.z); } this.yaw = this.face; this.rig.play('idle', .1, 1); return true; }
     if ((a === 'light' || a === 'heavy') && this.st > 0) {
       const pr = presa(W, this, a === 'heavy'); if (pr) { this.sw = false; empieza(this, pr); return true; }
-      const chain = this.state === 'attack' && this.atk.next, run = a === 'light' && !chain && (this.spr || (this.state === 'roll' && this.t > .3)); this.atk = S[a === 'heavy' ? 'hv' : run ? 'ra' : chain || 'l1']; this.use(this.atk.st); this.set('attack'); this.gd = 0; this.hits.clear(); this.sw = this.evd = false;
+      const chain = this.state === 'attack' && this.atk.next, run = a === 'light' && !chain && (this.spr || (this.state === 'roll' && this.t > .3)); this.atk = S[a === 'heavy' ? 'hv' : run ? 'ra' : chain || 'l1']; this.use(this.atk.st); this.set('attack'); { const f = this.atk === S.hv && fuerte(this.arm.set, S.idle); this.fu = !!f; if (f) this.cu.empieza(...f); } this.gd = 0; this.hits.clear(); this.sw = this.evd = false;
       if (mv.lengthSq() > .01 && !this.lock) this.face = Math.atan2(mv.x, mv.z); if (!this.lock) { const q = W.aim?.(this, 3.4, .9); if (q) this.face = Math.atan2(q.pos.x - this.pos.x, q.pos.z - this.pos.z); } // sin fijar, el golpe busca al que tienes delante
       this.yaw = this.face; this.rig.play('idle', .12, 1); this.lf = this.atk === S.l2 ? 1 : -1; return true; }
     if (a === 'heal') { if (this.flask <= 0) return true; this.flask--; this.set('heal'); this.healed = false; this.rig.play('idle', .12, 1); return true; }
@@ -100,14 +101,14 @@ export class Player {
     } else if (this.state === 'attack') {
       const A = this.atk; if (this.t < A.on[0] && this.lock) { this.face = turn(this.face, toB, 9 * dt); this.yaw = this.face; } if (A.spin && this.t > A.spin[0] && this.t < A.spin[1]) this.yaw = this.face + (this.t - A.spin[0]) / (A.spin[1] - A.spin[0]) * 6.283; else if (A.spin && this.t >= A.spin[1]) this.yaw = this.face;
       const p = A.push, pu = this.t > p[0] && this.t < p[1] ? p[2] : 0, d = Math.hypot(foe.pos.x - this.pos.x, foe.pos.z - this.pos.z) - (foe.rad || .4), near = d < (S === SETS.lanza ? 1.4 : .75) && foe.solid; this.vel.set(Math.sin(this.face), 0, Math.cos(this.face)).multiplyScalar(near ? pu * .15 : pu);
-      want = sample(A.keys, this.t); k2 = 45; if (this.t > A.on[0] - .06 && !this.sw) { this.sw = true; W.audio.swing(this.arm.set === 'pesada' || A.heavy); if (this.arm.fx === 'niebla' && A.heavy) { this.ghost = .55; W.fx.puff(this.pos, 1); } }
+      want = this.fu ? curva(this.cu.L, this.t) : sample(A.keys, this.t); k2 = 45; if (this.t > A.on[0] - .06 && !this.sw) { this.sw = true; W.audio.swing(this.arm.set === 'pesada' || A.heavy); if (this.arm.fx === 'niebla' && A.heavy) { this.ghost = .55; W.fx.puff(this.pos, 1); } }
       if (!this.evd && this.t > (A.ev || A.on[0] + (A.on[1] - A.on[0]) * .6)) { this.evd = true; W.strike?.(this, A); }
       if (act && this.t > A.on[1] + .06 && (act !== 'roll' || this.t > A.on[1] + .1)) { if (this.begin(act, mv)) this.buf = null; } else if (this.t > A.dur) this.set('move');
     } else if (this.state === 'parry') {
-      if (this.lock) this.face = this.yaw = turn(this.face, toB, 9 * dt); this.vel.multiplyScalar(Math.exp(-12 * dt)); want = sample(this.pk, this.t); k2 = 45; if (!this.sw && this.t > .06) { this.sw = true; W.audio.swing(false); }
+      if (this.lock) this.face = this.yaw = turn(this.face, toB, 9 * dt); this.vel.multiplyScalar(Math.exp(-12 * dt)); want = curva(this.cu.L, this.t); k2 = 45; if (!this.sw && this.t > .06) { this.sw = true; W.audio.swing(false); }
       if (act && ((this.ok && this.t > .16) || this.t > PARRY.dur - .08)) { if (this.begin(act, mv)) this.buf = null; } else if (this.t > PARRY.dur) this.set('move');
     } else if (this.state === 'crit') {
-      this.vel.set(0, 0, 0); want = sample(this.ck, this.t); k2 = 45; if (remata(this, dt)) this.set('move');
+      this.vel.set(0, 0, 0); want = curva(this.cu.L, this.t); k2 = 45; if (remata(this, dt)) this.set('move');
     } else if (this.state === 'heal' || this.state === 'item') {
       const heal = this.state === 'heal'; if (heal && W.saga?.on('tomillo')) this.t += dt * .9; const thr = !heal && W.saga.thrown(this.it); acc.copy(mv).multiplyScalar(1.3); this.vel.lerp(acc, 1 - Math.exp(-9 * dt)); this.rig.play('idle', .15); want = { ...IDLE, p: -.15 };
       if (heal) { if (!this.healed && this.t > .75) { this.healed = true; this.hp = Math.min(this.max, this.hp + 55 + 3 * (W.saga?.lv.luz || 0) + (W.saga?.on('aceite') ? 20 : 0)); W.audio.heal(); for (let i = 0; i < 26; i++) W.fx.ember(V3(this.pos.x, this.pos.y + .3 + i * .06, this.pos.z), 1); } if (this.t > 1.25) this.set('move'); }
@@ -123,15 +124,15 @@ export class Player {
     for (const q of L) if (q.solid && this.ghost <= 0) { const dx = this.pos.x - q.pos.x, dz = this.pos.z - q.pos.z, d = Math.hypot(dx, dz), m = q.rad; if (d < m && d > 1e-4) { this.pos.x = q.pos.x + dx / d * m; this.pos.z = q.pos.z + dz / d * m; } }
     collide(this.pos, .3); this.pos.y = damp(this.pos.y, groundH(this.pos.x, this.pos.z), 16, dt);
     const R = this.rig; R.root.position.copy(this.pos); R.root.rotation.y = this.yaw; R.animate(dt);
-    { const at = this.state === 'attack', q = at ? clamp((this.t - this.atk.push[0]) / (this.atk.push[1] - this.atk.push[0]), 0, 1) : 1; this.lw = damp(this.lw || 0, at ? 1 : 0, at ? 16 : 11, dt); R.legs((this.lf || 1) * (1 - 2 * q), this.lw); } this.camina(dt); this.kn = damp(this.kn, this.state === 'rest' ? 1 : 0, this.state === 'rest' ? 5 : 9, dt); R.kneel(this.kn);
-    this.cp = mixPose(this.cp, { lh: 0, ...want }, 1 - Math.exp(-k2 * dt)); this.w = damp(this.w, w, 16, dt);
-    if (this.w > .02) R.pose(this.gw > .02 ? bracea(this.cp, this.ph, this.gv, this.br, this.gw, this.pt) : this.cp, this.w); { const h = R.bones.hand_r, q = (this.hq ||= h.quaternion.clone()), an = q.angleTo(h.quaternion), mx = 13 * dt; if (this.state === 'move' && !this.gd && this.gw > .05 && an > mx) { h.quaternion.copy(q.slerp(h.quaternion, mx / an)); h.updateWorldMatrix(false, true); } q.copy(h.quaternion); } // la muñeca no gira de golpe
+    const todo = !!want?.h; { const at = this.state === 'attack' && !this.fu, q = at ? clamp((this.t - this.atk.push[0]) / (this.atk.push[1] - this.atk.push[0]), 0, 1) : 1; this.lw = damp(this.lw || 0, at ? 1 : 0, at ? 16 : 11, dt); R.legs((this.lf || 1) * (1 - 2 * q), this.lw); } this.camina(dt); this.kn = damp(this.kn, this.state === 'rest' ? 1 : 0, this.state === 'rest' ? 5 : 9, dt); R.kneel(this.kn);
+    this.cp = mixPose(this.cp, { lh: 0, ...want }, 1 - Math.exp(-k2 * dt)); this.w = damp(this.w, w, 16, dt); this.cu.pon(todo ? want : null, this.cp, this.t, dt, todo);
+    if (this.w > .02) { const c = this.gw > .02 ? bracea(this.cp, this.ph, this.gv, this.br, this.gw, this.pt) : this.cp; R.pose(this.cu.w > .01 ? this.cu.resto(c) : c, this.w); this.cu.mano(this.state === 'crit' ? this.agarre : null, this.agW); } { const h = R.bones.hand_r, q = (this.hq ||= h.quaternion.clone()), an = q.angleTo(h.quaternion), mx = 13 * dt; if (todo && an > 32 * dt) { h.quaternion.copy(q.slerp(h.quaternion, 32 * dt / an)); h.updateWorldMatrix(false, true); } else if (this.state === 'move' && !this.gd && this.gw > .05 && an > mx) { h.quaternion.copy(q.slerp(h.quaternion, mx / an)); h.updateWorldMatrix(false, true); } q.copy(h.quaternion); } // la muñeca no gira de golpe
     if (this.kn > .02) { const h = V3().setFromMatrixPosition(R.bones.hand_r.matrixWorld).add(R.axis(-.05, .03, .03, V3())); R.arm('l', h, this.kn); R.grip('l', null, this.kn); } if (this.w < .98) R.grip('r', null, 1);
     if (this.state === 'heal' || (this.state === 'item' && !W.saga.thrown(this.it))) { const h = clamp(Math.min(this.t / .3, (1.25 - this.t) / .3), 0, 1); R.arm('l', R.axis(-.1, .02, .16, V3()).add(V3().setFromMatrixPosition(R.bones.Head.matrixWorld)), h); }
     else if (this.state === 'item') { const u = this.t, h = clamp(Math.min(u / .12, (.62 - u) / .16), 0, 1), q = clamp((u - .2) / .16, 0, 1); R.arm('l', R.axis(-.34 + .2 * q, .16 - .12 * q, -.3 + .85 * q, V3()).add(V3().setFromMatrixPosition(R.bones.Head.matrixWorld)), h); }
     R.placeWeapon(this.sword); this.sword.flex?.(dt, this); const A = this.arm; this.pa.copy(this.sa || this.sword.position); this.pb.copy(this.sb || this.sword.position);
     this.sa = this.sword.localToWorld(V3(0, A.lo, 0)); this.sb = this.sword.tip ? this.sword.tip.clone() : this.sword.localToWorld(V3(0, A.hi, 0));
-    const on = this.state === 'attack' && this.t > this.atk.on[0] && this.t < this.atk.on[1]; W.fx.sword.update(dt, on, this.sa, this.sb); if (B.mecha > 0 && Math.random() < dt * 40) W.fx.ember(V3().lerpVectors(this.sa, this.sb, Math.random()), 1, [1, .45, .1]);
+    const on = this.state === 'attack' && this.t > this.atk.on[0] && this.t < this.atk.on[1]; W.fx.sword.update(dt, on || (this.state === 'parry' && this.t > .07 && this.t < .3) || (this.state === 'crit' && this.t > .9 && this.t < 1.1), this.sa, this.sb); if (B.mecha > 0 && Math.random() < dt * 40) W.fx.ember(V3().lerpVectors(this.sa, this.sb, Math.random()), 1, [1, .45, .1]);
     if (on) { // barrido entre fotogramas para no atravesar a nadie; los golpes anchos alcanzan a varios
       const hit = V3(); for (const q of W.targets?.(this.pos, 6) || [W.boss]) { if (q.hp <= 0 || this.hits.has(q) || (this.hits.size && !this.atk.wide)) continue;
         for (const [a, b, r] of q.caps) { let ok = false; for (const u of [1, .5]) if (segSeg(V3().lerpVectors(this.pa, this.sa, u), V3().lerpVectors(this.pb, this.sb, u), a, b, hit) < r + (A.r || 0)) { ok = true; break; } if (!ok) continue;
