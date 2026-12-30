@@ -27,7 +27,7 @@ export function remata(P, dt) {
   }
   // la mano libre lo sujeta del hombro hasta que el arma sale
   P.agarre = null; if (P.arm.set in LEVA && !q.boss && q.rig) { const b = q.rig.bones[c.espalda ? 'upperarm_l' : 'upperarm_r']; P.agarre = V3().setFromMatrixPosition(b.matrixWorld); P.agW = clamp((t - .1) / .16, 0, 1) * clamp((T2 + .12 - t) / .12, 0, 1); }
-  if (!P.sw && t > T1 - .1) { P.sw = true; W.audio.swing(true); }
+  if (!P.sw && t > T1 - .1) { P.sw = true; W.audio.swing(true); W.audio.esfuerzo(1); }
   const at = () => { const p = q.spot(V3()); if (q.boss) p.set(q.pos.x, Math.min(p.y, P.pos.y + 1.25), q.pos.z); return p.addScaledVector(V3(Math.sin(c.to), 0, Math.cos(c.to)), -q.rad * .6); };
   if (c.n === 0 && t > T1) { c.n = 1; if (q.hp > 0) { const p = at(); W.fx.blood(p); W.fx.chips(p, V3(0, 0, 0)); W.fx.sparks(p, 16, [1, .75, .4]); W.fx.stop = .13; W.fx.shake = Math.max(W.fx.shake, .35); W.audio.stab(); } }
   if (c.n === 1 && t > T2) {

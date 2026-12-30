@@ -1,0 +1,17 @@
+Sonidos de opengameart.org, todos con licencia CC0 (dominio público). Recortados, igualados y juntados en sonidos.ogg con tools/sonidos.py.
+
+rubberduck: 100 CC0 SFX, 100 CC0 SFX #2, 100 CC0 metal and wood SFX, 75 CC0 breaking / falling / hit SFX, 80 CC0 creature SFX, 80 CC0 creature SFX #2
+Vehicle: Fantasy weapons and apparel SFX library
+StarNinjas: 10 impact/shield blocks, 20 sword sound effects
+Independent.nu: 35 wooden cracks/hits/destructions
+artisticdude: Swishes sound pack
+HaelDB: Male grunt/yelling sounds
+TinyWorlds: 5 hit sounds + dying
+Fantozzi: Footsteps (grass/sand & stone)
+Thimras: Metal footsteps on concrete
+qubodup: Dog snarl, grunt, grumble; Ghost monster voice
+bonebrah: Dog growl
+pauliuw: Dog sounds
+PagDev: Fireplace sound loop
+AntumDeluge: Fire crackling
+Wolfgang_: Crickets ambient noise

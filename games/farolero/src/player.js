@@ -12,9 +12,11 @@ for (const n in SETS) encadena(SETS[n], n);
 
 const KNEEL = { g: [.02, .5, .34], d: [0, -1, .1], tw: 0, p: .3 }; // las dos manos en el pomo y la punta en el suelo
 const KT = {}, ktex = (n, srgb) => { if (KT[n]) return KT[n]; const x = KT[n] = new THREE.TextureLoader().load(`tex/kn_${n}.jpg`); x.flipY = false; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
+// los tintes van hacia su gris: ropa teñida y vieja, no disfraz
+const apaga = (t, k) => { const l = t[0] * .3 + t[1] * .5 + t[2] * .2; return t.map((v) => v + (l - v) * k); };
 // F y rage solo los llevan los guardianes: tinte propio y un filo de brasa en la segunda fase
 export function armour(model, F, rage) {
-  model.traverse((o) => { if (!o.isSkinnedMesh) return; const k = o.material.name, orm = ktex(k + '_orm'), t = F?.tint || [1, 1, 1], b = k === 'metal' ? [2.6, 2.6, 2.7] : [1.5, 1.45, 1.4], m = o.material = new THREE.MeshStandardMaterial({ name: k, map: ktex(k + '_c', true), normalMap: ktex(k + '_n'), normalScale: new THREE.Vector2(1, -1), roughnessMap: orm, metalnessMap: orm, aoMap: orm, metalness: 1, roughness: k === 'metal' ? .85 : 1, side: THREE.DoubleSide, color: new THREE.Color(b[0] * t[0], b[1] * t[1], b[2] * t[2]), envMapIntensity: k === 'metal' ? 2.3 : 1.2 });
+  model.traverse((o) => { if (!o.isSkinnedMesh) return; const k = o.material.name, orm = ktex(k + '_orm'), t = apaga(F?.tint || [1, 1, 1], k === 'metal' ? .35 : .62), b = k === 'metal' ? [2.6, 2.6, 2.7] : [1.5, 1.45, 1.4], m = o.material = new THREE.MeshStandardMaterial({ name: k, map: ktex(k + '_c', true), normalMap: ktex(k + '_n'), normalScale: new THREE.Vector2(1, -1), roughnessMap: orm, metalnessMap: orm, aoMap: orm, metalness: 1, roughness: k === 'metal' ? .85 : 1, side: THREE.DoubleSide, color: new THREE.Color(b[0] * t[0], b[1] * t[1], b[2] * t[2]), envMapIntensity: k === 'metal' ? 2.3 : 1.2 });
     if (F) { const U = { uR: rage, uE: { value: new THREE.Vector3(...F.ember) } }; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uR; uniform vec3 uE;').replace('#include <emissivemap_fragment>', '{ float l0=dot(texture2D(map,vMapUv).rgb,vec3(.33)); float rim=pow(max(0.,1.-abs(dot(normalize(normal),normalize(vViewPosition)))),3.); totalEmissiveRadiance+=uE*uR*(rim*1.6+pow(1.-smoothstep(.0,.06,l0),2.)*1.3); }'); }; m.customProgramCacheKey = () => 'guardian'; } });
 }
 
@@ -65,13 +67,13 @@ export class Player {
   camina(dt) {
     const go = this.state === 'move' || this.state === 'heal' || this.state === 'item', v = Math.hypot(this.vel.x, this.vel.z), on = go && v > .35; this.gw = damp(this.gw, on ? 1 : 0, this.state === 'attack' || this.state === 'hurt' ? 20 : on ? 14 : 9, dt); if (go) this.gv = damp(this.gv, v, 12, dt);
     const yr = angDiff(this.oy ?? this.yaw, this.yaw) / Math.max(dt, 1e-3); this.oy = this.yaw; this.bank = damp(this.bank, on ? clamp(-yr * v * .011, -.24, .24) : 0, 8, dt); { const q = lleva(this.arm.set, this.gv), z = this.lock && !this.spr || this.gd || !go ? 0 : 1, P = (this.pt ||= { ca: 0, na: 0, hom: 0 }); for (const n in P) P[n] = damp(P[n], q[n] * z, 9, dt); } this.er = damp(this.er, this.lock && !this.spr || this.gd ? 1 : 0, 8, dt); this.br = damp(this.br, this.lock && !this.spr || this.gd || !go ? .16 : RUNBR(this), 9, dt);
-    if (this.gw < .01) { this.ph = .1; return; } const o = this.ph; this.ph += (this.rev || 1) * v / zancada(this.gv) * dt; if (on && Math.floor(o * 2) !== Math.floor(this.ph * 2)) this.W.audio.foot();
+    if (this.gw < .01) { this.ph = .1; return; } const o = this.ph; this.ph += (this.rev || 1) * v / zancada(this.gv) * dt; if (on && Math.floor(o * 2) !== Math.floor(this.ph * 2)) this.W.audio.foot(false, this.W.sub?.on ? 0 : this.W.town?.hierba?.suelo(this.pos.x, this.pos.z), 'yo');
     paso(this.rig, { ph: this.ph, v: this.gv, w: this.gw, rev: this.rev || 1, bank: this.bank, er: this.er, lh: this.cp.lh, suelo: this.W.sub?.on ? null : groundH });
   }
   lleva(M) { this.et = 0; if (M) { this.es.empieza(M); this.eq = this.state; } else this.es.sal(.1); } // movimiento de cuerpo entero para el estado actual
   begin(a, mv) {
     const W = this.W, S = this.S;
-    if (a === 'roll' && this.st > 0) { this.use(W.saga?.on('corcho') ? 18 : 24); this.gd = 0; this.rollDir = mv.lengthSq() > .01 ? Math.atan2(mv.x, mv.z) : this.face + Math.PI; this.set('roll'); this.yaw = this.rollDir; this.rig.play('roll', .05, 2.1, true); W.audio.roll(); return true; }
+    if (a === 'roll' && this.st > 0) { this.use(W.saga?.on('corcho') ? 18 : 24); this.gd = 0; this.rollDir = mv.lengthSq() > .01 ? Math.atan2(mv.x, mv.z) : this.face + Math.PI; this.set('roll'); this.yaw = this.rollDir; this.rig.play('roll', .05, 2.1, true); W.audio.roll(true); return true; }
     if (a === 'parry' && this.st > 0) { this.use(PARRY.st); this.set('parry'); this.ok = this.sw = false; this.gd = 0; this.lleva(barre(this.arm.set)); if (!this.lock) { const q = W.aim?.(this, 4, 1.2); if (q) this.face = Math.atan2(q.pos.x - this.pos.x, q.pos.z - this.pos.z); } this.yaw = this.face; this.rig.play('idle', .1, 1); return true; }
     if ((a === 'light' || a === 'heavy') && this.st > 0) {
       const pr = presa(W, this, a === 'heavy'); if (pr) { this.sw = false; empieza(this, pr); return true; }
@@ -105,7 +107,7 @@ export class Player {
     } else if (this.state === 'attack') {
       const A = this.atk; if (this.t < A.on[0] && this.lock) { this.face = turn(this.face, toB, 9 * dt); this.yaw = this.face; } if (A.spin && this.t > A.spin[0] && this.t < A.spin[1]) this.yaw = this.face + (this.t - A.spin[0]) / (A.spin[1] - A.spin[0]) * 6.283; else if (A.spin && this.t >= A.spin[1]) this.yaw = this.face;
       const p = A.push, pu = this.t > p[0] && this.t < p[1] ? p[2] * (A.esg ? 1 - Math.cos((this.t - p[0]) / (p[1] - p[0]) * 6.283) : 1) : 0, d = Math.hypot(foe.pos.x - this.pos.x, foe.pos.z - this.pos.z) - (foe.rad || .4), near = d < (S === SETS.lanza ? 1.4 : .75) && foe.solid; this.vel.set(Math.sin(this.face), 0, Math.cos(this.face)).multiplyScalar(near ? pu * .15 : pu);
-      want = A.esg ? IDLE : this.fu ? curva(this.cu.L, this.t) : sample(A.keys, this.t); k2 = 45; if (this.t > A.on[0] - .06 && !this.sw) { this.sw = true; W.audio.swing(this.arm.set === 'pesada' || A.heavy); if (this.arm.fx === 'niebla' && A.heavy) { this.ghost = .55; W.fx.puff(this.pos, 1); } }
+      want = A.esg ? IDLE : this.fu ? curva(this.cu.L, this.t) : sample(A.keys, this.t); k2 = 45; if (this.t > A.on[0] - .06 && !this.sw) { this.sw = true; { const big = this.arm.set === 'pesada' || A.heavy; W.audio.swing(big); if (A.heavy) W.audio.esfuerzo(1); else if (Math.random() < (big ? .55 : .22)) W.audio.esfuerzo(.65); } if (this.arm.fx === 'niebla' && A.heavy) { this.ghost = .55; W.fx.puff(this.pos, 1); } }
       if (!this.evd && this.t > (A.ev || A.on[0] + (A.on[1] - A.on[0]) * .6)) { this.evd = true; W.strike?.(this, A); }
       if (act && this.t > A.on[1] + .06 && (act !== 'roll' || this.t > A.on[1] + .1)) { if (this.begin(act, mv)) this.buf = null; } else if (this.t > A.dur) this.set('move');
     } else if (this.state === 'parry') {

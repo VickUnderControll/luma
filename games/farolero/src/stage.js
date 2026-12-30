@@ -78,9 +78,16 @@ export function camClip(from, dir, max) {
 }
 
 const TL = new THREE.TextureLoader();
+// cada imagen se carga una vez y se comparte. Mientras no ha llegado, el material va sin mapas: con el mapa vacío la rugosidad es cero y todo parece cromado
+const TEX = {};
+const tex = (url, srgb) => TEX[url] ||= (() => { const e = { ok: false, w: [] }; e.t = TL.load(url, () => { e.ok = true; e.w.splice(0).forEach((f) => f()); }); if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; return e; })();
 export function pbr(name, sx, sy, opts = {}) {
-  const t = (s, srgb) => { const x = TL.load(`tex/${name}_${s}.jpg`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / sx, 1 / sy); x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
-  return new THREE.MeshStandardMaterial({ map: t('c', true), normalMap: t('n'), roughnessMap: t('r'), ...opts });
+  const m = new THREE.MeshStandardMaterial({ roughness: 1, ...opts });
+  for (const [k, s, srgb] of [['map', 'c', true], ['normalMap', 'n'], ['roughnessMap', 'r']]) {
+    if (k in opts) continue; const e = tex(`tex/${name}_${s}.jpg`, srgb), put = () => { const x = e.t.clone(); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / sx, 1 / sy); x.anisotropy = 8; m[k] = x; m.needsUpdate = true; };
+    if (e.ok) put(); else e.w.push(put);
+  }
+  return m;
 }
 
 // Tubo con grosor variable; uv en metros
