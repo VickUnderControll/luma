@@ -10,3 +10,4 @@ web-builds/
 games/*/release/
 dist-movil/
 dist-web/
+games/farolero/tools/servidor/datos.env

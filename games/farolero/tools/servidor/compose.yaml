@@ -1,0 +1,15 @@
+# El Farolero: sirve la carpeta del juego. Sin puertos hacia fuera; se entra por el Caddy de cracked-web.
+services:
+  farolero-web:
+    image: caddy:2-alpine
+    container_name: farolero-web
+    restart: unless-stopped
+    mem_limit: 96m
+    volumes:
+      - ./web:/srv:ro
+      - ./conf:/etc/caddy:ro
+    networks: [fuera]
+networks:
+  fuera:
+    external: true
+    name: cracked-web_default
