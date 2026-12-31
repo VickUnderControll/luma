@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><base href="/"></head><body style="margin:0;background:#000"><canvas id="c" style="display:block"></canvas><script type="module">
+import { Motor } from '/src/mundo/motor.ts'; import * as mapa from '/src/mundo/mapa.ts'; import { U } from '/src/mundo/gl.ts'; import * as THREE from 'three';
+const q = new URLSearchParams(location.search), W = +q.get('w') || 960, H = +q.get('h') || 540; const cv = document.getElementById('c'); cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const m = window.M = new Motor(cv, q.get('q') || 'media'); window.mapa = mapa; window.U = U; window.THREE = THREE;
+const t0 = performance.now(); m.tam(W, H); await m.cargar((f, t) => console.log('carga', f.toFixed(2), t)); m.era(+(q.get('era') ?? 7)); console.log('listo', Math.round(performance.now() - t0));
+window.pose = (x, z, alto, yaw, pitch, hora, est, w = {}) => { m.hora = hora; m.est = est; Object.assign(m.w, w); Object.assign(m.obj, m.w); const y = Math.max(mapa.altitud(x, z), 2) + alto; m.cam.position.set(x, y, z); m.cam.rotation.order = 'YXZ'; m.cam.rotation.set(pitch, yaw, 0); m.tiempo(.016); m.cielo.render(true); m.fr = 0; m.render(.016); m.post.fr = 0; m.post.pend = false; m.render(.016); return new Promise(r => setTimeout(() => { m.post.fijar(); m.fr = 0; m.render(.016); r(m.r.info.render.triangles + ' tri ' + m.r.info.render.calls + ' llamadas, exp ' + m.post.expo.toFixed(3)); }, 60)); };
+
+const F = await import('/src/mundo/fauna.ts'); await F.cargarFauna('/m/fauna.bin'); window.F = F; const man = window.man = new F.Manada(2); m.esc.add(man.grupo); m.sombras[0].add(man.sombras[0]); m.sombras[1].add(man.sombras[1]); window.cs = [];
+window.fila = (x, z, yaw, dist, lista, sep, op = {}) => { cs.length = 0; const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw); lista.forEach((n, i) => { const k = (i - (lista.length - 1) / 2) * sep; const [mod, o] = Array.isArray(n) ? n : [n, {}]; cs.push(F.cuerpo(mod, x + fx * dist + rx * k, z + fz * dist + rz * k, { rumbo: yaw + Math.PI / 2 + .25, fase: .15 * i, ...op, ...o })); }); for (let i = 0; i < 90; i++) { if (i === 89) cs.forEach((c, k) => { if (op.fases) c.fase = k / cs.length; }); man.actualizar(cs, m.cam.position, i === 89 && op.fases ? .0001 : 1 / 30); } };
+m.antesSombra = () => { man.actualizar(cs, m.cam.position, .0001, 68 / m.cam.fov); };
+
+const W3 = await import('/src/mundo/armas3d.ts'); const B = await import('/src/mundo/balistica.ts'); const va = window.va = new W3.VistaArma(); await va.cargar(); m.arma = { esc: va.esc, cam: va.cam }; window.W3 = W3;
+window.verArma = (id, apu, o = {}) => { va.poner(id); va.cambio = 0; Object.assign(va, { apu, tension: apu, recarga: 0, lanza: 0, hayPro: true, corre: 0 }, o); m.cam.fov = B.ARMAS[id].mira === 'visor' && apu > .9 ? 68 : 68; m.cam.updateProjectionMatrix(); m.cam.updateMatrixWorld(); va.cam.aspect = m.cam.aspect; for (let i = 0; i < 12; i++) va.actualizar(.03, m.cam, B.ARMAS[id], 1, [0, 0]); m.render(.016); };
+
+const P9 = await import('/src/mundo/pueblo.ts'); const pu = window.pu = await P9.Pueblo.crear(); m.esc.add(pu.grupo); for (const q of [0, 1, 2]) { const g = q ? pu.sombra.clone() : pu.sombra; } window.ponPueblo = e => { pu.era(e); m.era(e); m.sombras.forEach((s, i) => { s.userData.p?.removeFromParent(); const c = new THREE.Group(); pu.sombra.children.forEach(k => c.add(new THREE.Mesh(k.geometry, k.material))); s.userData.p = c; s.add(c); }); }; ponPueblo(+(q.get('era') ?? 7));
+window.listo = true;
+</script></body></html>

@@ -6,7 +6,8 @@
   "workspaces": [
     "luma-core",
     "luma-run",
-    "games/*"
+    "games/*",
+    "!games/aljarafe"
   ],
   "scripts": {
     "dev": "npm run dev -w games/orbita",
