@@ -3,6 +3,8 @@
 export class GameAudio {
   start() {
     if (this.c) { this.c.resume(); return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* solo iPhone: que suene aunque esté en silencio */ }
+    for (const n of ['touchend', 'click']) document.addEventListener(n, () => { if (this.c.state !== 'running') this.c.resume(); }, true); // una llamada o Siri cortan el sonido hasta el siguiente toque
     const c = this.c = new (window.AudioContext || window.webkitAudioContext)(); const cp = c.createDynamicsCompressor(); this.master = c.createGain(); cp.connect(this.master).connect(c.destination); this.out = c.createGain(); this.out.connect(cp); this.mv = c.createGain(); this.mv.connect(cp);
     const n = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * 2.2, c.sampleRate); for (let k = 0; k < 2; k++) { const x = ir.getChannelData(k); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 3); }
@@ -10,7 +12,7 @@ export class GameAudio {
     this.wind = this.loopNoise(260, .05); this.mus = c.createGain(); this.mus.gain.value = 0; this.mus.connect(this.mv); { const sr = c.sampleRate, N = Math.round(sr / 220), b = this.cu = c.createBuffer(1, sr * 2.8, sr), x = b.getChannelData(0), r = Float32Array.from({ length: N }, () => Math.random() * 2 - 1); for (let i = 0; i < x.length; i++) { const k = i % N, v = r[k]; x[i] = v * Math.min(1, i / 60); r[k] = .4985 * (v + r[(k + 1) % N]); } } this.vol(this.v || {}); this.level = 0; this.step = 0; this.next = c.currentTime + .1;
     this.timer = setInterval(() => this.sched(), 60); this.ult = {}; this.cu0 = {}; this.bu = {}; this.vivos = { n: 0 }; this.carga();
   }
-  async carga() { try { const [j, b] = await Promise.all([fetch('snd/sonidos.json').then((r) => r.json()), fetch('snd/sonidos.ogg').then((r) => r.arrayBuffer())]); this.pista = await this.c.decodeAudioData(b); this.mapa = j; } catch (e) { console.warn('Sin grabaciones, sigo con los sonidos sintetizados', e); } }
+  async carga() { const pista = (e) => fetch('snd/sonidos.' + e).then((r) => r.arrayBuffer()).then((b) => this.c.decodeAudioData(b)); try { const j = await fetch('snd/sonidos.json').then((r) => r.json()); this.pista = await pista('ogg').catch(() => pista('flac')); this.mapa = j; } catch (e) { console.warn('Sin grabaciones, sigo con los sonidos sintetizados', e); } }
   // una toma al azar del grupo, sin repetir la anterior. v volumen · r velocidad · dr cuánto varía · t retraso · rv cuánta sala · lp tapa los agudos · cada: segundos mínimos entre dos
   suena(k, { v = 1, r = 1, dr = .06, t = 0, rv = .35, lp = 0, cada = 0 } = {}) {
     const L = this.mapa?.[k]; if (!L) return false; const c = this.c, T = c.currentTime + t; if (T - (this.cu0[k] ?? -9) < (cada || .025) || this.vivos.n > 40) return true; this.cu0[k] = T;

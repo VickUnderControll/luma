@@ -18,6 +18,7 @@ import { FX } from './fx.js';
 import { GameAudio } from './audio.js';
 import { V3, clamp, damp, turn, angDiff, foe } from './util.js';
 import { TOUCH, NATIVE, touchControls, buzz } from './touch.js';
+import { pwa, APP } from './pwa.js';
 import { Saga } from './saga.js';
 import { combat } from './combat.js';
 import { Mobs } from './mobs.js';
@@ -111,7 +112,7 @@ function closeMap(play) { map.hide(); if (from === 'play' || play) resume(); els
 $('#mini').onclick = openMap; $('#tomap').onclick = openMap;
 function travel(id) { closeMap(true); go(id, true); }
 $('#go').onclick = () => { mn.cierra(); if (W.mode === 'menu' && !W.saga.s.start) { W.audio.start(); W.prologo(); } else resume(); };
-function resume() { W.audio.start(); W.playing = true; W.mode = 'play'; $('#menu').hidden = true; $('#hud').hidden = false; if (touch) { touch.show(true); if (!NATIVE && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } else grab(); };
+function resume() { W.audio.start(); W.playing = true; W.mode = 'play'; $('#menu').hidden = true; $('#hud').hidden = false; if (touch) { touch.show(true); if (!NATIVE && !APP && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } else grab(); };
 function readPad(dt) { const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g || !W.playing) return; const dz = (v) => Math.abs(v) < .18 ? 0 : v, b = (i, f) => { const on = g.buttons[i]?.pressed; if (on && !pad[i]) f(); pad[i] = on; }; inp.x += dz(g.axes[0]); inp.y -= dz(g.axes[1]); W.cam.yaw -= dz(g.axes[2]) * 2.8 * dt * W.op.cam; W.cam.pitch = clamp(W.cam.pitch + dz(g.axes[3]) * 1.8 * dt * W.op.cam * (W.op.iy ? -1 : 1), -.45, 1.1); if (g.buttons[1]?.pressed && (pad.h = (pad.h || 0) + dt) > .25) inp.sprint = true; if (!g.buttons[1]?.pressed) pad.h = 0; if (W.talking()) { b(0, () => W.dkey('KeyF')); b(1, () => W.dkey('Escape')); return; } inp.guard ||= !!g.buttons[4]?.pressed; b(0, use); b(3, () => act('item')); b(15, () => swap(1)); b(14, () => swap(-1)); b(13, () => W.saga.next()); b(8, openMap); b(1, () => act('roll')); b(2, () => act('heal')); b(5, () => act('light')); b(7, () => act('heavy')); b(6, () => act('parry')); b(11, lock); }
 
 // ---- Cámara
@@ -158,7 +159,7 @@ const [hero, giant, shade] = await Promise.all([loadModel('models/knight.glb'), 
 W.boss = { hp: 0, solid: false, on: false, pos: V3(), rad: 1 }; W.player = new Player(hero, W); quest = W.quest = new Quest(W, town, { tree: giant, knight: hero }, (q) => { W.saga = new Saga(W, q); }); W.player.equip(W.saga.cur); W.bocas = new Bocas(W, town, Q); fires = W.fires = new Bonfires(W, quest, town, Q); new Fragua(W, town, Q); new Mundo(W, town, stage, Q); new Clima(W, town, stage, Q); new Misiones(W, town, quest, Q); new Vecino(W, { kn: { scene: shade.scene, animations: hero.animations } }, Q); new Mobs(W, town, quest, { kn: { scene: shade.scene, animations: hero.animations }, tree: giant }, Q); map = new TownMap(W, quest, town, { travel, close: () => closeMap() }); ui2 = W.ui2 = panels(W, { map, grab, close: () => { if (W.back === 'play') resume(); else W.mode = W.back; } }); place(quest.p.at); W.player.update(.016, inp); film = cine(W, { camera, stage, render, resume: () => resume() }); vida = logros(W, quest); mn.aplica(); if (W.saga.s.start === 0 && (W.lights || W.mis.step('principal') > 0)) W.saga.s.start = 1; if (!W.saga.s.start && !TOUCH) mn.abre('ctl');
 if (!Q.lite && !Q.post) screenShaders(scene);
 if (Q.lite) { tune(scene, Q); glow = new Glow(scene, stage, W.boss, Q); cv.addEventListener('webglcontextrestored', () => location.reload()); }
-if (NATIVE) import('@capacitor/app').then(({ App }) => App.addListener('backButton', () => (W.playing ? pause() : App.minimizeApp())));
+if (window.__WEB) pwa(renderer.domElement); if (NATIVE) import('@capacitor/app').then(({ App }) => App.addListener('backButton', () => (W.playing ? pause() : App.minimizeApp())));
 await town.settle(W.player.pos, town.R0 + 40, (k) => { $('#go').textContent = `Levantando casas… ${Math.round(60 + k * 40)} %`; });
 $('#go').textContent = 'Encendiendo farolas… la primera vez tarda'; await new Promise((r) => setTimeout(r, 80)); // la gráfica prepara los materiales
 await Promise.race([ready, new Promise((r) => setTimeout(r, 15000))]); stage.capture(renderer, [W.player.rig.root, W.player.sword, W.boss.rig.root, W.boss.pole, W.blight, W.fx.lv, fires.g, fires.pool]);

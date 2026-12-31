@@ -7,6 +7,8 @@
     "dev": "vite --port 5190 --strictPort",
     "build": "vite build",
     "build:movil": "vite build --outDir dist-movil && python tools/mobile_textures.py",
+    "build:web": "vite build --outDir dist-web && python tools/mobile_textures.py dist-web/tex && python tools/web.py",
+    "preview:web": "vite preview --outDir dist-web --port 5192 --strictPort --host",
     "preview:movil": "vite preview --outDir dist-movil --port 5191 --strictPort",
     "sync": "npm run build:movil && npx -y -p node@24 node ../../node_modules/@capacitor/cli/bin/capacitor sync android",
     "apk": "npm run sync && node tools/gradle.mjs assembleDebug",

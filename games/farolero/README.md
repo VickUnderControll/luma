@@ -100,6 +100,12 @@ Por el pueblo solo se anda por la calle: patios, solares cercados y rendijas ent
 - Para rehacerlo si cambia el pueblo, con el juego abierto en el puerto 5190: `node tools/town/plano.cjs plano.json` (con los muros añadidos quitados), `python3 tools/town/manzanas.py plano.json` y `node tools/town/empuja.cjs`, que empuja contra todo el borde y dice por dónde se entra.
 - Un paso de misión con `pared: true` se cuelga de la fachada a la calle más próxima a sus coordenadas (`Misiones.fachada`).
 
+## iPhone y web instalable
+
+- `npm run build:web` deja en `dist-web` la versión ligera como app web (necesita Python con Pillow y ffmpeg). Se sube tal cual a cualquier alojamiento con HTTPS; vale una subcarpeta.
+- `tools/sw.js` guarda todos los archivos en el móvil y los sirve sin red; `tools/web.py` le pone la lista. Una versión nueva baja solo lo que cambia y entra al volver a abrir el juego.
+- `src/pwa.js`: avisos del menú, giro de pantalla y vuelta de segundo plano. Solo actúa en esta compilación (`window.__WEB`).
+
 ## Móvil (Android)
 
 - `npm run apk -w games/farolero`: compila la versión móvil, reduce sus texturas y genera `android/app/build/outputs/apk/debug/app-debug.apk`. La versión de PC (`npm run build`, en `dist/`) no pasa por ahí.

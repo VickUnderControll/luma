@@ -3,7 +3,7 @@ import { clamp } from './util.js';
 
 export const NATIVE = !!window.Capacitor?.isNativePlatform?.();
 // Puntero principal táctil = móvil o tableta. `?movil` lo fuerza para probar en el PC.
-export const TOUCH = NATIVE || matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('movil');
+export const TOUCH = NATIVE || !!window.__WEB || matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('movil');
 
 const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const BTN = [

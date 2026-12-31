@@ -18,7 +18,7 @@ print(f'texturas: {b0/1e6:.1f} -> {b1/1e6:.1f} MB en disco, {g0*M:.0f} -> {g1*M:
 # El pueblo: el móvil usa las texturas de 512, el mapa pequeño y retratos y árboles más ligeros
 import shutil
 P = os.path.join(D, '..', 'town')
-if os.path.isdir(P) and os.path.abspath(P).split(os.sep)[-2] == 'dist-movil':
+if os.path.isdir(P) and os.path.abspath(P).split(os.sep)[-2] in ('dist-movil', 'dist-web'):
     size = lambda: sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(P) for f in fs)
     a = size(); shutil.rmtree(os.path.join(P, 'tex'), ignore_errors=True)
     if os.path.exists(os.path.join(P, 'map.webp')): os.remove(os.path.join(P, 'map.webp'))

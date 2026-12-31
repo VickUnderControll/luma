@@ -9,3 +9,4 @@ games/*/android/keystore.properties
 web-builds/
 games/*/release/
 dist-movil/
+dist-web/
