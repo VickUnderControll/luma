@@ -1,14 +1,14 @@
 // Mapa del pueblo: lámina de noche que se arrastra y se amplía, con los doce guardianes, y minimapa en pantalla.
 import { clamp } from './util.js';
 import M from './town/map.json';
-import { TOUCH } from './touch.js';
+import { TOUCH, LIGERO } from './touch.js';
 import { MARKS } from './town/landmarks.js';
 import './town/temples.js';
 import './town/sites.js';
 import { PLACES, photo, aerial, AERIAL_M } from './places.js';
 
 const $ = (s) => document.querySelector(s), INK = '#0d0b09', GOLD = '#dba44c', img = new Image(), pics = {}; let ready = false;
-img.onload = () => { ready = true; }; img.src = `town/map${TOUCH ? '_s' : ''}.webp`;
+img.onload = () => { ready = true; }; img.src = `town/map${LIGERO ? '_s' : ''}.webp`;
 const mx = (x) => (x - M.x) * M.s, mz = (z) => (z - M.z) * M.s, dist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 const pic = (id, cb) => { if (!pics[id]) { const i = pics[id] = new Image(); i.onload = () => { i.ok = true; cb?.(); }; i.src = `town/boss/${id}.webp`; } return pics[id]; };
 

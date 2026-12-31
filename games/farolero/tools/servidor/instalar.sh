@@ -1,8 +1,8 @@
 #!/bin/bash
 # Instala o actualiza El Farolero en el servidor. Se puede lanzar las veces que haga falta.
-# Solo escribe en /opt/farolero y añade UN bloque al Caddyfile de cracked-web (con copia antes). Si algo falla, lo deja como estaba.
+# Solo escribe en /opt/farolero, crea el temporizador farolero-actualiza y añade UN bloque al Caddyfile de cracked-web (con copia antes). Si algo falla, lo deja como estaba.
 set -euo pipefail
-AQUI=$(cd "$(dirname "$0")" && pwd); B=/opt/farolero; CF=/opt/cracked-web/Caddyfile; CASA=${IP:-}; . "$AQUI/datos.env"; DOM=$DOMINIO; IP=${CASA:-$IP} # datos.env: DOMINIO, IP y OTRA_WEB; no se sube al repositorio
+AQUI=$(cd "$(dirname "$0")" && pwd); B=/opt/farolero; CF=/opt/cracked-web/Caddyfile; CASA=${IP:-}; . "$AQUI/datos.env"; DOM=$DOMINIO; IP=${CASA:-$IP} # datos.env: DOMINIO, IP, OTRA_WEB y ORIGEN; no se sube al repositorio
 di() { echo; echo "== $*"; }; mal() { echo; echo "ERROR: $*"; exit 1; }
 [ "$(id -u)" = 0 ] || mal "hay que lanzarlo con sudo"
 
@@ -20,6 +20,40 @@ di "Copio el juego a $B"
 mkdir -p $B/web $B/conf; cp "$AQUI/compose.yaml" $B/compose.yaml; cp "$AQUI/Caddyfile" $B/conf/Caddyfile
 rm -rf $B/web/nuevo; cp -r "$AQUI/juego" $B/web/nuevo; chmod -R a+rX $B/web $B/conf
 rm -rf $B/web/anterior; [ ! -d $B/web/actual ] || mv $B/web/actual $B/web/anterior; mv $B/web/nuevo $B/web/actual
+
+di "Preparo las actualizaciones automáticas desde GitHub"
+id farolero >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin farolero
+install -o root -g root -m 755 "$AQUI/actualiza.sh" $B/actualiza.sh; rm -f $B/web/.version; chown -R farolero:farolero $B/web
+cat > /etc/systemd/system/farolero-actualiza.service <<FIN
+[Unit]
+Description=El Farolero: coge la última versión web de GitHub
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=farolero
+Environment=ORIGEN=$ORIGEN
+ExecStart=$B/actualiza.sh
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=$B/web
+MemoryMax=200M
+Nice=15
+FIN
+cat > /etc/systemd/system/farolero-actualiza.timer <<FIN
+[Unit]
+Description=El Farolero: mira cada 5 minutos si hay versión nueva
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+RandomizedDelaySec=30
+[Install]
+WantedBy=timers.target
+FIN
+systemctl daemon-reload; systemctl enable --now farolero-actualiza.timer >/dev/null 2>&1; systemctl start farolero-actualiza.service || echo "aviso: ahora no he podido mirar GitHub; lo reintenta solo cada 5 minutos"
+journalctl -u farolero-actualiza.service -n 3 --no-pager -o cat || true
 
 di "Arranco su contenedor"
 (cd $B && docker compose up -d)

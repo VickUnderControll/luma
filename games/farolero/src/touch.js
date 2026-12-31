@@ -3,7 +3,16 @@ import { clamp } from './util.js';
 
 export const NATIVE = !!window.Capacitor?.isNativePlatform?.();
 // Puntero principal táctil = móvil o tableta. `?movil` lo fuerza para probar en el PC.
-export const TOUCH = NATIVE || !!window.__WEB || matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('movil');
+export const MOVIL = NATIVE || matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('movil');
+// gráficos y archivos ligeros: el móvil, y también la versión web aunque se abra en un PC
+export const LIGERO = MOVIL || !!window.__WEB;
+// Con qué se juega ahora mismo. Empieza por lo que es el aparato y cambia solo con lo que se use de verdad: dedo, o teclado, ratón y mando
+export let TOUCH = MOVIL; const oyen = [];
+export const alCambiar = (f) => oyen.push(f);
+export function usa(dedo) { if (TOUCH === dedo) return; TOUCH = dedo; viste(); for (const f of oyen) f(dedo); }
+const viste = () => { document.body.classList.toggle('touch', TOUCH || MOVIL); }; viste();
+addEventListener('pointerdown', (e) => usa(e.pointerType === 'touch' || (e.pointerType === 'pen' && MOVIL)), true);
+addEventListener('keydown', (e) => { if (/^(Key|Digit|Arrow|Space|Shift|Tab)/.test(e.code)) usa(false); }, true);
 
 const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const BTN = [
@@ -22,7 +31,6 @@ const BTN = [
 const R = 54, RUN = 1.35; // radio de la palanca en px y a partir de dónde se corre
 
 export function touchControls(W, { act, lock, pause, swap, bag }) {
-  document.body.classList.add('touch');
   const el = document.createElement('div'); el.id = 'touch'; el.hidden = true;
   el.innerHTML = '<div id="stick"><i></i></div>' + BTN.map(([k, n, s]) => `<button type="button" data-k="${k}" aria-label="${n}">${s}</button>`).join('');
   document.body.append(el);
@@ -55,10 +63,10 @@ export function touchControls(W, { act, lock, pause, swap, bag }) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', (e) => e.preventDefault());
   // Con la app en segundo plano se pausa y se sueltan los dedos
   document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); if (W.playing) pause(); } });
-  let fl = -1, on = null, ic = -1; it.addEventListener('contextmenu', () => { W.saga.next(); }); // dejar pulsado: pasa al siguiente objeto
+  let fl = -1, on = null, ic = -1, ver = false; alCambiar(() => { el.hidden = !ver || !TOUCH; release(); }); it.addEventListener('contextmenu', () => { W.saga.next(); }); // dejar pulsado: pasa al siguiente objeto
   return {
     el, release,
-    show(v) { el.hidden = !v; if (!v) release(); },
+    show(v) { ver = v; el.hidden = !v || !TOUCH; if (el.hidden) release(); },
     read(inp) { if (gd !== null) inp.guard = true; if (mv.id === null) return; inp.x += mv.x; inp.y += mv.y; if (mv.run) inp.sprint = true; },
     hud(p) { if (p.flask !== fl) { fl = p.flask; num.textContent = fl; heal.classList.toggle('off', !fl); } if (p.lock !== on) { on = p.lock; lk.classList.toggle('act', on); } const n = W.saga.item ? W.saga.s.it[W.saga.item] : 0; if (n !== ic) { ic = n; itn.textContent = n; it.classList.toggle('off', !n); } },
   };

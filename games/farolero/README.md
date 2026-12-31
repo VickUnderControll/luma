@@ -104,7 +104,9 @@ Por el pueblo solo se anda por la calle: patios, solares cercados y rendijas ent
 
 - `npm run build:web` deja en `dist-web` la versión ligera como app web (necesita Python con Pillow y ffmpeg). Se sube tal cual a cualquier alojamiento con HTTPS; vale una subcarpeta.
 - `tools/sw.js` guarda todos los archivos en el móvil y los sirve sin red; `tools/web.py` le pone la lista. Una versión nueva baja solo lo que cambia y entra al volver a abrir el juego.
-- `tools/servidor/`: para ponerla en un servidor propio con Docker y Caddy. `paquete.sh salida.zip` junta juego e instalador; `instalar.sh` lo monta o lo actualiza, y deshace el cambio de Caddy si falla. Necesita `datos.env` (`DOMINIO`, `IP`, `OTRA_WEB`), que no se sube.
+- `tools/servidor/`: para ponerla en un servidor propio con Docker y Caddy. `paquete.sh salida.zip` junta juego e instalador; `instalar.sh` lo monta o lo actualiza, y deshace el cambio de Caddy si falla. Necesita `datos.env` (`DOMINIO`, `IP`, `OTRA_WEB`, `ORIGEN`), que no se sube.
+- Publicar es subir el cambio: `.github/workflows/farolero-web.yml` compila y deja el paquete en la entrega `farolero-web`; el servidor lo mira cada 5 minutos (`actualiza.sh`) y lo cambia solo.
+- `src/touch.js`: `MOVIL` es el aparato y `TOUCH` con qué se juega en cada momento; `usa()` cambia los controles al tocar la pantalla, el teclado, el ratón o el mando. `LIGERO` decide gráficos y texturas.
 - `src/pwa.js`: avisos del menú, giro de pantalla y vuelta de segundo plano. Solo actúa en esta compilación (`window.__WEB`).
 
 ## Móvil (Android)

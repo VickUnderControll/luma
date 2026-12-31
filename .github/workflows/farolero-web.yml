@@ -1,0 +1,37 @@
+# Compila la versión web de El Farolero y la deja en la entrega «farolero-web», de donde la coge el servidor.
+name: El Farolero web
+on:
+  push:
+    branches: [main, main-86bzss]
+    paths: ['games/farolero/**', '.github/workflows/farolero-web.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: farolero-web
+  cancel-in-progress: false
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      # versión fija de Pillow: así las texturas que no cambian salen idénticas y el móvil no las vuelve a bajar
+      - run: pip install pillow==12.0.0 && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci --ignore-scripts
+      - run: npm run build:web -w games/farolero
+      - name: Empaqueta
+        run: |
+          test -f games/farolero/dist-web/sw.js
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf farolero-web.tar.gz -C games/farolero/dist-web .
+          sha256sum farolero-web.tar.gz | cut -d' ' -f1 > farolero-web.sha256
+      - name: Publica
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view farolero-web >/dev/null 2>&1 || gh release create farolero-web --prerelease --target "$GITHUB_SHA" --title "El Farolero: versión web" --notes "La genera GitHub con cada cambio. El servidor la descarga solo."
+          gh release upload farolero-web farolero-web.tar.gz --clobber
+          gh release upload farolero-web farolero-web.sha256 --clobber
