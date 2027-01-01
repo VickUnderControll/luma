@@ -14,6 +14,7 @@ import { din, mon, pie } from '../core/dinero';
 import { Bar, Btn, Icon, Precio, coinIcon, fxText, type P } from './bits';
 import { cells, view, labels } from './map';
 import { LUGARES, plano } from './valle';
+declare const __V__: string;
 const nf = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 const Duro = ({ n }: { n: number }) => <span class="duro"><i />{fmt(n)} {n === 1 ? 'duro' : 'duros'}</span>;
 const Lote = ({ p }: P) => <div class="seg" role="group" aria-label="Cantidad por compra">{([1, 10, 0] as const).map(n => <button type="button" class={p.buy === n ? 'on' : ''} onClick={() => { p.buy = n; p.bump(); }}>{n ? '×' + n : 'Máx.'}</button>)}</div>;
@@ -174,7 +175,7 @@ export function Ajustes({ p }: P) {
     <h3>Gráficos</h3><div class="seg ancho">{Object.entries(CAL).map(([k]) => <button type="button" class={o.q === k ? 'on' : ''} onClick={() => { o.q = k; p.applyOpts(); p.bump(); }}>{{ baja: 'Baja', media: 'Media', alta: 'Alta', ultra: 'Ultra' }[k]}</button>)}</div><p class="nota">{Math.round(p.fps)} imágenes por segundo. La resolución se ajusta sola para que no tire.</p>{R('fov', 'Campo visual', 50, 90, v => Math.round(v) + '°')}
     <h3>Control</h3>{R('sens', 'Sensibilidad', .25, 2.5)}{R('sensA', 'Al apuntar', .25, 2)}{C('fija', 'Apuntar con un toque, sin mantener')}{C('invY', 'Invertir el eje vertical')}<div class="elige"><span>Seguir el tiro con la cámara</span><div class="seg">{SEG.map(([k, n]) => <button type="button" class={o.segui === k ? 'on' : ''} aria-pressed={o.segui === k} onClick={() => { o.segui = k; p.applyOpts(); p.bump(); }}>{n}</button>)}</div></div>{C('lenta', 'Cámara lenta en los tiros certeros')}{C('ayuda', 'Señalar quién me ha notado')}{C('big', 'Letra grande')}
     <h3>Sonido</h3>{R('music', 'Música')}{R('fx', 'Efectos')}{R('amb', 'Campo')}<div class="elige"><span>Escucho con</span><div class="seg">{([[false, 'Auriculares'], [true, 'Altavoces']] as [boolean, string][]).map(([k, n]) => <button type="button" class={!!o.alta === k ? 'on' : ''} aria-pressed={!!o.alta === k} onClick={() => { o.alta = k; p.applyOpts(); p.bump(); }}>{n}</button>)}</div></div>
-    <h3>Partida</h3><p>{dur(s.t)} de juego, {nf(s.km)} km andados, {fmt(s.tiros)} tiros y {fmt(s.cobradas)} piezas, {fmt(s.clean)} de ellas limpias. Tu tiro más largo, a {Math.round(s.lejos)} m.</p>
+    <h3>Partida</h3><p>{dur(s.t)} de juego, {nf(s.km)} km andados, {fmt(s.tiros)} tiros y {fmt(s.cobradas)} piezas, {fmt(s.clean)} de ellas limpias. Tu tiro más largo, a {Math.round(s.lejos)} m.</p><p class="nota">Versión {__V__}</p>
     <div class="fila"><Btn on={async () => { const t = p.exportar(); set(t); try { await navigator.clipboard.writeText(t); sm('Copiada. Guárdala donde quieras.'); } catch { sm('Copia el texto de abajo.'); } }}>Copiar partida</Btn><Btn on={() => sm(txt.trim() && p.importar(txt) ? 'Partida cargada.' : 'Pega abajo un código de partida válido.')}>Cargar partida</Btn></div>
     <textarea id="partida" aria-label="Código de partida" rows={3} placeholder="Pega aquí un código de partida" value={txt} onInput={e => set((e.target as HTMLTextAreaElement).value)} />{msg && <p class="nota">{msg}</p>}
     <Btn cls="peligro" on={() => { p.modal = { k: 'borrar' }; p.bump(); }}>Empezar de cero</Btn></div>
