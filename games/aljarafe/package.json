@@ -1,0 +1,47 @@
+{
+  "name": "aljarafe",
+  "productName": "Aljarafe",
+  "version": "5.5.0",
+  "description": "Aljarafe: cinco mil años de caza. Caza en primera persona y fincas en el Aljarafe sevillano.",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "bake": "node tools/run.mjs tools/bake-fauna.ts && node tools/run.mjs tools/bake-manos.ts",
+    "balance": "node tools/run.mjs tools/balance.ts",
+    "test": "node tools/run.mjs tools/test.ts && node tools/run.mjs tools/test-caza.ts",
+    "desktop": "npm run build && electron .",
+    "pack:win": "npm run build && node tools/pack.mjs win32",
+    "pack:linux": "npm run build && node tools/pack.mjs linux",
+    "pack:mac": "npm run build && node tools/pack.mjs darwin",
+    "fotos": "node tools/bake-fotos.mjs",
+    "steam": "node tools/run.mjs tools/logros-csv.ts && node tools/run.mjs tools/steam-items.ts",
+    "build:web": "tsc --noEmit && vite build --outDir dist-web --emptyOutDir && python3 tools/web.py",
+    "build:pagina": "tsc --noEmit && node tools/web.mjs",
+    "preview:web": "vite preview --outDir dist-web --port 5192 --strictPort --host"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/alegreya-sc": "^5.3.1",
+    "d3-delaunay": "^6.0.6",
+    "preact": "^10.29.8",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@types/d3-delaunay": "^6.0.4",
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.172.0",
+    "electron": "^45.8.2",
+    "esbuild": "^0.25.12",
+    "meshoptimizer": "^0.22.0",
+    "typescript": "5.9",
+    "vite": "^6.4.6"
+  },
+  "optionalDependencies": {
+    "steamworks.js": "^0.4.0"
+  }
+}

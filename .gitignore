@@ -11,3 +11,4 @@ games/*/release/
 dist-movil/
 dist-web/
 games/farolero/tools/servidor/datos.env
+games/aljarafe/tools/servidor/datos.env

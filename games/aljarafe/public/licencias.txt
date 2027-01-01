@@ -1,0 +1,341 @@
+LICENCIAS DE TERCEROS
+
+Material CC0 (dominio público, sin obligación de atribución): texturas de Poly Haven, ambientCG y TextureCan;
+árboles, piedras, leños, aperos y cielos escaneados de Poly Haven (https://polyhaven.com). Gracias a quienes los comparten.
+Manos y antebrazos: a partir del cuerpo base de MakeHuman (CC0, https://github.com/makehumancommunity/makehuman) y de la piel
+"Toigo Natural Male Skin" (CC0, https://opengameart.org/content/toigo-natural-male-skin).
+
+======================================================================
+Sonidos grabados
+======================================================================
+
+Recortados, limpiados y montados para este juego.
+
+- Wolf howls.ogg (autor en la ficha del archivo). Dominio público. https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
+- Wood pigeon call 128.ogg, de Crunchysaviour. Dominio público. https://commons.wikimedia.org/wiki/File:Wood_pigeon_call_128.ogg
+- Disparos y manejo de armas: "the-free-firearm-sound-library", de Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney. CC0. https://opengameart.org/content/the-free-firearm-sound-library
+- Arcos, golpes y telas: "medieval-sound-effects-weapon-textures", de Still North Media. CC0. https://opengameart.org/content/medieval-sound-effects-weapon-textures
+- Pasos: "different-steps-on-wood-stone-leaves-gravel-and-mud", de qubodup. CC0. https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+- Pasos: "fantozzis-footsteps-grasssand-stone", de Fantozzi. CC0. https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+- Hojarasca: "20-rustles-dry-leaves", de qubodup. CC0. https://opengameart.org/content/20-rustles-dry-leaves
+- Chapoteos: "water-splash-and-sand-footsteps", de Peludo. CC0. https://opengameart.org/content/water-splash-and-sand-footsteps
+- Monedas: "coins-sounds", de jalastram. CC-BY 3.0. https://opengameart.org/content/coins-sounds
+- Monedas: "fantasy-accessory-sfx-library", de Vehicle. CC0. https://opengameart.org/content/fantasy-accessory-sfx-library
+- Páginas: "10-book-page-flips", de StarNinjas. CC0. https://opengameart.org/content/10-book-page-flips
+- Silbidos: "whistles", de dklon. CC-BY 3.0. https://opengameart.org/content/whistles
+- Guitarra, arpa, flauta y trompa, nota a nota: tonejs-instruments, de Nicholaus Brosowsky, a partir de "classicalguitar-multisampled", de quartertone, y de VSCO 2, de Versilian Studios. CC-BY 3.0. https://github.com/nbrosowsky/tonejs-instruments
+- Partituras de Milán, Sanz, Sor, Carcassi y Tárrega: Mutopia Project (Jeff Covey, Stan Sanderson, Jakob Bagterp y Jeffrey Olson). CC0. https://www.mutopiaproject.org
+- Zumbidos: "swishes-sound-pack", de qubodup. CC0. https://opengameart.org/content/swishes-sound-pack
+- Cigarras: "cicada-sounds", de syncopika. CC0. https://opengameart.org/content/cicada-sounds
+- Grillos: "cricket-sounds", de syncopika. CC0. https://opengameart.org/content/cricket-sounds
+- Ambiente de día: "park-ambiences", de Thimras. CC0. https://opengameart.org/content/park-ambiences
+- Ambientes, río y lluvia: "cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min", de australwaves. CC0. https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min
+- Perro: "dog-sounds", de qubodup. CC0. https://opengameart.org/content/dog-sounds
+- Recarga: "shotgun-reload-sound-effects", de zer0_sol. CC0. https://opengameart.org/content/shotgun-reload-sound-effects
+- Recarga: "gun-reload-sounds", de Joaken. CC0. https://opengameart.org/content/gun-reload-sounds
+- Chasquidos: "equipment-clicks-iii", de Jahalo. CC0. https://opengameart.org/content/equipment-clicks-iii
+- Aleteo: "large-wings-flap", de michaelvanham. CC0. https://opengameart.org/content/large-wings-flap
+- Impactos: "impact", de Iwan «qubodup» Gabovitch. CC0. https://opengameart.org/content/impact
+- Desgarro: "ripping-into-meat", de Eldritch Grim. CC0. https://opengameart.org/content/ripping-into-meat
+- Pasos: "footsteps-on-different-surfaces", de avas_ter. CC-BY 3.0. https://opengameart.org/content/footsteps-on-different-surfaces
+- Cascos: "horse-gallop-on-different-surfaces", de MedicineStorm. CC-BY 4.0. https://opengameart.org/content/horse-gallop-on-different-surfaces
+- Galope: "horse-gallop-loop", de Alan McKinney, AntumDeluge. CC-BY 3.0. https://opengameart.org/content/horse-gallop-loop
+- Ballesta: "crossbow-sounds", de HolgiB. CC-BY 3.0. https://opengameart.org/content/crossbow-sounds
+- Efectos de sala: "super-foley-pack", de dklon. CC-BY 3.0. https://opengameart.org/content/super-foley-pack
+- Jilguero: "birdsong-carduelis-carduelis-european-goldfinch", de robertopicone. CC-BY 3.0. https://opengameart.org/content/birdsong-carduelis-carduelis-european-goldfinch
+- Naturaleza: "nature-sounds-pack", de Antoine Goumain. CC-BY 4.0. https://opengameart.org/content/nature-sounds-pack
+- Perro corriendo: "dog-running-0", de congusbongus. CC-BY 3.0. https://opengameart.org/content/dog-running-0
+- Carne: "fleshy-fight-sounds", de Snabisch. OGA-BY 3.0. https://opengameart.org/content/fleshy-fight-sounds
+- Águila: "bald-eagle-screams", de pla1554alaska (subido por qubodup). CC-BY 3.0. https://opengameart.org/content/bald-eagle-screams
+- Aves: «Wren and other birds», inchadney (54918) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Zorzal común: «Song thrush», urupin (122616) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC0.
+- Curruca zarcera: «Sylvia communis», urupin (159609) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Vacas y toros: «Two bulls singing…» (202111) y «Cow mooing in south of France» (163727), felix.blume en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC0.
+- Cornejas: «crow.wav», nigelcoop (75162); «crow 1», pepv (188287) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC0.
+- Cornejas: «Carrion Crows», Benboncan (96950) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Perros: zeshoog (59513), Jace (155312), UnderlinedDesigns (191687), felix.blume (199261), Pierre Grandjean (203128) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC0.
+- Perros: ayamahambho (116400), unfa (212454) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Pasos: Ryding (94344), soundmary (117627, 117630) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC0.
+- Pasos: soundmary (194979), AdamWayneGistarb (243025) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Ranas: reinsamba (15689, 17970), dobroide (31836) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Gallinas: dobroide (120586), YleArkisto (248341) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Cerdos: felix.blume (158746), tompallant (257858), ideiasemvideo (132383), MatiasEzcurra (147240), 1pjladd2 (127990) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC0.
+- Cerdos y jabalí: YleArkisto (253084), «boar.mp3», rvinyard (117250) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Ovejas: reinsamba (119161) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+- Tormenta: kijjaz (144891) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC0.
+- Tormenta: Erdie (24524), csengeri (125070) en https://freesound.org (el número lleva a https://freesound.org/s/NUMERO/). CC-BY.
+
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/
+CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/
+OGA-BY 3.0: https://static.opengameart.org/OGA-BY-3.0.txt
+
+======================================================================
+three.js
+======================================================================
+
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+======================================================================
+Preact
+======================================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2015-present Jason Miller
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+======================================================================
+d3-delaunay
+======================================================================
+
+Copyright 2018-2026 Observable, Inc.
+Copyright 2021 Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+======================================================================
+delaunator
+======================================================================
+
+ISC License
+
+Copyright (c) 2026, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+======================================================================
+robust-predicates
+======================================================================
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org>
+
+======================================================================
+EZ-Tree (texturas de corteza)
+======================================================================
+
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+======================================================================
+steamworks.js (versión de escritorio)
+======================================================================
+
+MIT License
+
+Copyright (c) 2022 Gabriel Francisco Dos Santos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+======================================================================
+Letra Alegreya
+======================================================================
+
+Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya) Alegreya-Italic[wght].ttf: Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.

@@ -1,0 +1,6 @@
+// Capturas del mundo: node tools/vista.mjs <prefijo> <w> <h> <calidad> "x,z,alto,yaw,pitch,hora,est[,{json clima}]" ...
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); }
+const [, , pre, w, h, q, ...ps] = process.argv; const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: +w, height: +h } });
+let n = 0; p.on('console', m => { const t = m.text(); if (m.type() === 'error' || /listo|WebGL|shader|ERR/i.test(t)) if (n++ < 14) console.log(t.slice(0, 1500)); }); p.on('pageerror', e => { console.log('ERR', e.message.slice(0, 900)); process.exit(1); });
+await p.goto(`http://localhost:5199/tools/mundo.html?w=${w}&h=${h}&q=${q}&era=${process.env.ERA ?? 7}`); await p.waitForFunction('window.listo', null, { timeout: 55000 }); if (process.env.PRE) console.log(await p.evaluate(process.env.PRE));
+for (let i = 0; i < ps.length; i++) { const [a, cl] = ps[i].split('|'); const t = Date.now(); console.log(await p.evaluate(`pose(${a}${cl ? ',' + cl : ''})`), Date.now() - t, 'ms'); await p.screenshot({ path: `${pre}${i}.png` }); } await b.close();

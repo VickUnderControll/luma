@@ -1,0 +1,38 @@
+# Compila la versión web de Aljarafe y la deja en la entrega «aljarafe-web», de donde la coge el servidor.
+name: Aljarafe web
+on:
+  push:
+    branches: [main, main-86bzss]
+    paths: ['games/aljarafe/**', '.github/workflows/aljarafe-web.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aljarafe-web
+  cancel-in-progress: false
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: games/aljarafe/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      # versión fija de Pillow: así las texturas que no cambian salen idénticas y el móvil no las vuelve a bajar
+      - run: pip install pillow==12.0.0
+      # lleva sus propias dependencias, aparte de las de los demás juegos
+      - run: npm ci --ignore-scripts --prefix games/aljarafe
+      - run: npm run build:web --prefix games/aljarafe
+      - name: Empaqueta
+        run: |
+          test -f games/aljarafe/dist-web/sw.js
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf aljarafe-web.tar.gz -C games/aljarafe/dist-web .
+          sha256sum aljarafe-web.tar.gz | cut -d' ' -f1 > aljarafe-web.sha256
+      - name: Publica
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view aljarafe-web >/dev/null 2>&1 || gh release create aljarafe-web --prerelease --target "$GITHUB_SHA" --title "Aljarafe: versión web" --notes "La genera GitHub con cada cambio. El servidor la descarga solo."
+          gh release upload aljarafe-web aljarafe-web.tar.gz --clobber
+          gh release upload aljarafe-web aljarafe-web.sha256 --clobber
