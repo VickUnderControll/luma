@@ -10,12 +10,12 @@ import { GENTE } from './aliados.js';
 import { PLACES } from './places.js';
 import { azulejo } from './animas.js';
 import { horas } from './menu.js';
-import { TOUCH } from './touch.js';
+import { tecla, NOMBRE } from './mando.js';
+import { ico, SHAPE, IT, FRASCO } from './iconos.js';
+import { TOUCH, MANDO } from './touch.js';
 import { V3, clamp } from './util.js';
 
 const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), num = (n) => Math.round(n).toLocaleString('es-ES');
-const SHAPE = { espada: 'M5 19 18 4l2 .3-.4 2L7 20zM4 15l5 5M3.5 20.5 6 18', corta: 'M6 20l3-3M9 17C6 9 13 3 20 5c-6 0-10 5-8 10z', lanza: 'M4 20 16 8M14 6l6-2-2 6zM13 9l2 2', vara: 'M4 20 20 4M15 5l1 4M19 9l-4-1M9 11l1 4', pesada: 'M4 20l9-9M11 6l7 7c3-1 4-5 2-7l-2-2c-2-2-6-1-7 2z', guadana: 'M5 21 16 6M17 5C12 2 6 3 3 8c5-3 9-3 13-1z', hacha: 'M6 21 15 5M13 4c4-2 7 0 8 5-3-1-5 0-7 2z', estoque: 'M7 17 20 4M4 20l3-3M4 14c0 3 3 6 6 6M9 13c-3-1-5 0-5 1M11 15c1 3 0 5-1 5', cadena: 'M4 20l4-4M8 13a2 3 45 1 0 3 3 2 3 45 1 0-3-3zM12 9a2 3 45 1 0 3 3 2 3 45 1 0-3-3zM16 3l5 5-3 2-4-4z', honda: 'M5 21C6 14 9 8 15 6M5 21c5-4 10-6 13-10M14 5c3-1 6 2 5 6-3 1-6-2-5-6z' }, ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const IT = { piedra: 'M3 14l4-5 12-2 2 5-4 5-12 1zM7 9l2 5 12-2M9 14l-4 4', farolillo: 'M9 7h6l1 9H8zM10 7V4h4v3M8 16h8v3H8zM12 10v3', cal: 'M7 9c-3 8 0 11 5 11s8-3 5-11zM8 9l-1-4 3 2 2-3 2 3 3-2-1 4z', mollete: 'M3 14c0-5 4-7 9-7s9 2 9 7c0 3-3 4-9 4s-9-1-9-4zM8 11l2 2M13 10l2 2', mecha: 'M12 21V11M9 21h6M12 11c-4-2-2-5 0-8 2 3 4 6 0 8z', cafe: 'M5 9h11v6c0 3-2 5-5.5 5S5 18 5 15zM16 11h2c2 0 2 4 0 4h-2M8 6V3M12 6V3' };
 
 export function panels(W, { map, close: resume, grab }) {
   const S = W.saga, s = S.s, el = $('#panel'), body = $('#pbody'), tabs = $('#ptabs'); let tab = 'bolsa', camp = false, sel = null, slot = 0, dlg = null; void map;
@@ -64,7 +64,7 @@ export function panels(W, { map, close: resume, grab }) {
   });
   // ---- diálogo
   const D = $('#dlg'), Dn = D.querySelector('b'), Dp = D.querySelector('p'), Db = D.querySelector('div'); let ty = 0;
-  const btn = (L) => { Db.innerHTML = L.map((t, i) => `<button type="button" data-i="${i}" class="${i ? 'ghost' : ''}">${TOUCH ? '' : `<kbd>${i ? i + 1 : 'F'}</kbd>`}${esc(t)}</button>`).join(''); };
+  const btn = (L) => { Db.innerHTML = L.map((t, i) => `<button type="button" data-i="${i}" class="${i ? 'ghost' : ''}">${MANDO ? (i ? '' : tecla(0)) : TOUCH ? '' : `<kbd>${i ? i + 1 : 'F'}</kbd>`}${esc(t)}</button>`).join(''); };
   function step() { const q = dlg; if (!q) return; if (q.i < q.L.length) { Dp.textContent = q.L[q.i]; ty = 0; const last = q.i === q.L.length - 1; btn(last ? q.o || (q.end ? ['Seguir'] : ['Adiós']) : ['Seguir']); W.audio.voice(q.a?.look?.c?.[0] || 1); } }
   function start(a, L, end, o) { dlg = { a, L, i: 0, end, o }; W.safe = true; const p = W.player; p.lock = false; p.gd = 0; p.set('talk'); p.look = a ? Math.atan2(a.x - p.pos.x, a.z - p.pos.z) : p.face; Dn.innerHTML = a ? `${a.n} <small>${a.t}</small>` : ''; D.hidden = false; W.touch?.show(false, true); step(); }
   function finish(i) { const q = dlg; dlg = null; D.hidden = true; W.safe = false; W.player.set('move'); W.player.inv = .6; W.touch?.show(true); if (q.c) q.c[i]?.[1](); else if (!q.o || i === 0) q.end?.(); }
@@ -78,9 +78,19 @@ export function panels(W, { map, close: resume, grab }) {
   let dt2 = 0; W.done = (m, L) => { const n = $('#done'); n.innerHTML = `<small>${m.h ? m.h : m.main ? 'La historia' : m.id ? 'Misión cumplida' : 'La ronda'}</small><h2>${esc(m.n)}</h2>${L.map((l) => `<p>${esc(l)}</p>`).join('')}`; n.classList.add('on'); W.audio.done(); clearTimeout(dt2); dt2 = setTimeout(() => n.classList.remove('on'), 5200); }; W.title = (t) => { const n = $('#done'); n.innerHTML = `<h2>${esc(t)}</h2>`; n.classList.add('on'); clearTimeout(dt2); dt2 = setTimeout(() => n.classList.remove('on'), 3800); };
   W.shop = () => open('puesto', 'puesto'); W.forja = (w) => open('forja', w === 'afilador' ? 'afilador' : 'fragua');
   // ---- marcador
+  // ---- cruz: frasco arriba, armas en el centro y a los lados, objeto abajo; al cambiar, los iconos giran como en un tambor
+  const C = {}; for (const e of document.querySelectorAll('#cruz>div')) C[e.dataset.c] = { e, c: e.querySelector('span'), n: e.querySelector('i'), t: e.querySelector('kbd') };
+  const casa = (k, id, d, num, tec, gira) => { const q = C[k]; if (q.id !== id) { const old = q.c.lastElementChild; for (const o of [...q.c.children]) if (o !== old) o.remove(); if (old) { if (q.id && id) { old.className = 'sale'; setTimeout(() => old.remove(), 240); } else old.remove(); } if (d) { const b = document.createElement('b'); b.innerHTML = ico(d); if (q.id) b.className = 'entra'; q.c.append(b); } q.c.style.setProperty('--dx', gira[0]); q.c.style.setProperty('--dy', gira[1]); q.id = id; q.e.classList.toggle('nada', !id); } if (q.nn !== num) { q.nn = num; q.n.textContent = num ?? ''; q.e.classList.toggle('cero', num === 0); } if (q.tt !== tec) { q.tt = tec; q.t.textContent = tec; } };
+  let an = 0; const lado = (d) => { for (let k = 1; k < 3; k++) { const i = (s.cur + d * k + 3) % 3; if (s.eq[i]) return i; } return -1; };
+  function cruz(p) {
+    const m = MANDO, de = lado(1), iz = lado(-1), x = S.luego, v = an !== s.cur ? ((s.cur - an + 3) % 3 === 1 ? 1 : -1) : 1, ar = (i) => (i < 0 ? null : s.eq[i]), g = [v, 0]; an = s.cur;
+    casa('fr', 'frasco', FRASCO, p.flask, m ? NOMBRE(2) : 'E', [0, 0]); casa('ce', p.armId, SHAPE[p.arm.set], null, '', g);
+    casa('de', ar(de), de >= 0 ? SHAPE[ARMAS[s.eq[de]].set] : '', null, m ? '▸' : `${de + 1}`, g); casa('iz', iz === de ? null : ar(iz), iz >= 0 && iz !== de ? SHAPE[ARMAS[s.eq[iz]].set] : '', null, m ? '◂' : `${iz + 1}`, g);
+    casa('ob', S.item, S.item ? IT[S.item] : '', S.item ? s.it[S.item] : null, m ? NOMBRE(3) : 'G', [0, 1]); casa('si', x, x ? IT[x] : '', null, m ? '▾' : 'X', [0, 1]); C.ce.e.classList.toggle('hot', p.buff.mecha > 0);
+  }
   const H = { lum: $('#lum span'), arm: $('#arm'), item: $('#item'), obj: $('#obj'), mobs: $('#mobs') }; let shown = s.lum, last = {}, bars = []; const v = V3(), set = (k, h, t) => { if (last[k] !== t) { last[k] = t; h.innerHTML = t; } };
   function hud(dt, cam) {
-    shown += (s.lum - shown) * Math.min(1, dt * 6); if (Math.abs(s.lum - shown) < 1) shown = s.lum; set('lum', H.lum, num(shown)); const p = W.player; set('arm', H.arm, `${ico(SHAPE[p.arm.set])}<span>${p.arm.n}${S.arms[p.armId] ? ` +${S.arms[p.armId]}` : ''}${filo(p.armId)}</span>`); set('item', H.item, S.item ? `${ico(IT[S.item])}<span>${ITEMS[S.item].n}</span><i>${s.it[S.item]}</i>` : ''); H.arm.classList.toggle('hot', p.buff.mecha > 0);
+    shown += (s.lum - shown) * Math.min(1, dt * 6); if (Math.abs(s.lum - shown) < 1) shown = s.lum; set('lum', H.lum, num(shown)); const p = W.player; set('arm', H.arm, `${ico(SHAPE[p.arm.set])}<span>${p.arm.n}${S.arms[p.armId] ? ` +${S.arms[p.armId]}` : ''}${filo(p.armId)}</span>`); set('item', H.item, S.item ? ITEMS[S.item].n : ''); cruz(p); H.arm.classList.toggle('hot', p.buff.mecha > 0);
     const l = W.fight ? null : W.mis.line(); if (l) { const t = W.mis.target(), d = t ? Math.hypot(t.x - p.pos.x, t.z - p.pos.z) : 0; set('obj', H.obj, `<b>${esc(l.n)}</b><span>${esc(l.t)}${t ? `, ${t.via ? (W.sub.on ? 'la salida ' : 'la bajada ') : ''}a ${d < 1000 ? `${Math.max(0, Math.round(d / 5) * 5)} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`}` : ''}</span>${l.x ? `<em class="${l.warn ? 'no' : ''}">${l.x}</em>` : ''}`); } else set('obj', H.obj, '');
     let i = 0; for (const m of W.mobs.live) { if (m.hp <= 0 || !(m.hb > 0 || (p.lock && W.tgt === m) || (m.T.big && m.seen))) continue; m.spot(v); v.y = m.pos.y + (m.rig ? 1.98 * m.S : m.y + .5); v.project(cam); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.1) continue; let b = bars[i]; if (!b) { b = bars[i] = document.createElement('div'); b.innerHTML = '<span></span><i><b></b></i>'; H.mobs.append(b); } i++; b.hidden = false; b.className = m.T.big ? 'big' : ''; const t = m.T.big ? m.T.n : ''; if (b.t !== t) { b.t = t; b.firstChild.textContent = t; } b.style.transform = `translate(${((v.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-v.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; b.lastChild.firstChild.style.transform = `scaleX(${clamp(m.hp / m.max, 0, 1)})`; } for (; i < bars.length; i++) bars[i].hidden = true;
   }

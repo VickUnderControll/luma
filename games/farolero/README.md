@@ -107,6 +107,7 @@ Por el pueblo solo se anda por la calle: patios, solares cercados y rendijas ent
 - `tools/servidor/`: para ponerla en un servidor propio con Docker y Caddy. `paquete.sh salida.zip` junta juego e instalador; `instalar.sh` lo monta o lo actualiza, y deshace el cambio de Caddy si falla. Necesita `datos.env` (`DOMINIO`, `IP`, `OTRA_WEB`, `ORIGEN`), que no se sube.
 - Publicar es subir el cambio: `.github/workflows/farolero-web.yml` compila y deja el paquete en la entrega `farolero-web`; el servidor lo mira cada 5 minutos (`actualiza.sh`) y lo cambia solo.
 - `src/touch.js`: `MOVIL` es el aparato y `TOUCH` con qué se juega en cada momento; `usa()` cambia los controles al tocar la pantalla, el teclado, el ratón o el mando. `LIGERO` decide gráficos y texturas.
+- `src/mando.js`: mando en la web y en la app (jugar, menús, mapa, bolsa, diálogos, vibración y rótulos de Xbox, PlayStation o Nintendo). En los textos, `<kbd data-b="n">` pone el nombre del botón n. `#cruz` (en `panel.js`) enseña frasco, armas y objetos; los iconos están en `src/iconos.js`.
 - `src/pwa.js`: avisos del menú, giro de pantalla y vuelta de segundo plano. Solo actúa en esta compilación (`window.__WEB`).
 
 ## Móvil (Android)

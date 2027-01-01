@@ -8,11 +8,11 @@
 <canvas id="c"></canvas><div id="flash"></div>
 <div id="hud" hidden>
   <div id="me"><div class="bar hp"><i class="lag"></i><b></b></div><div class="bar st"><b></b></div><div id="fl">Frasco de aceite <span></span></div><div id="lum">Lumbre <span></span></div></div>
-  <div id="gear"><div id="arm"></div><div id="item"></div></div><div id="mobs"></div>
+  <div id="gear"><div id="cruz"><div data-c="fr"><span></span><i></i><kbd></kbd></div><div data-c="iz"><span></span><i></i><kbd></kbd></div><div data-c="ce"><span></span><i></i><kbd></kbd></div><div data-c="de"><span></span><i></i><kbd></kbd></div><div data-c="ob"><span></span><i></i><kbd></kbd></div><div data-c="si"><span></span><i></i><kbd></kbd></div></div><div id="arm"></div><div id="item"></div></div><div id="mobs"></div>
   <div id="bossbar"><h2></h2><div class="bar"><i class="lag"></i><b></b></div><p id="place"></p><span id="dmg"></span></div>
   <div id="site"><img alt=""><div><strong></strong><span></span><p></p></div></div>
   <div id="lock"></div><button id="ask" type="button" hidden><kbd>F</kbd><span></span></button>
-  <div id="rest"><b></b><p class="pc">Muévete para levantarte. Pulsa M para viajar a otra hoguera.</p><p class="tactil">Mueve la palanca para levantarte. Toca el minimapa para viajar a otra hoguera.</p></div>
+  <div id="rest"><b></b><p class="pc">Muévete para levantarte. Pulsa M para viajar a otra hoguera.</p><p class="tactil">Mueve la palanca para levantarte. Toca el minimapa para viajar a otra hoguera.</p><p class="conmando">Mueve el palo para levantarte. Pulsa <kbd data-b="8"></kbd> para viajar a otra hoguera.</p></div>
   <button id="mini" type="button" aria-label="Abrir el mapa del pueblo"><canvas></canvas></button><div id="here"><span id="street"></span><span id="goal"></span><div id="obj"></div></div>
   <div id="toast" aria-live="polite"></div><div id="hint"></div><div id="note"></div><div id="done"></div>
   <div id="dlg" hidden><b></b><p></p><div></div></div>
@@ -32,6 +32,9 @@
   </dl>
   <dl class="tactil">
     <dt>Pulgar izquierdo</dt><dd>moverse; empuja más allá del aro para correr</dd><dt>Arrastrar a la derecha</dt><dd>cámara</dd><dt>Botón grande</dt><dd>ataque ligero, encadena tres</dd><dt>Resto de botones</dt><dd>fuerte (por la espalda es crítico), rodar, cubrirse, desviar, curarse, fijar, tirar objeto y cambiar de arma</dd><dt>Bolsa</dt><dd>armas, objetos, amuletos y misiones</dd><dt>Minimapa</dt><dd>tócalo para abrir el mapa y viajar</dd><dt>Hogueras</dt><dd>acércate para descansar: frascos llenos y guardianes de vuelta</dd>
+  </dl>
+  <dl class="conmando">
+    <dt>Palo izquierdo</dt><dd>moverse</dd><dt>Palo derecho</dt><dd>cámara; con un enemigo fijado, un tirón pasa al de al lado</dd><dt><kbd data-b="5"></kbd></dt><dd>ataque ligero, encadena tres</dd><dt><kbd data-b="7"></kbd></dt><dd>ataque fuerte; por la espalda es crítico</dd><dt><kbd data-b="1"></kbd></dt><dd>rodar; sin soltar, correr</dd><dt><kbd data-b="4"></kbd></dt><dd>cubrirse; justo a tiempo, desvía</dd><dt><kbd data-b="6"></kbd></dt><dd>desviar; luego pega para rematar</dd><dt><kbd data-b="11"></kbd></dt><dd>fijar enemigo (pulsa el palo derecho)</dd><dt><kbd data-b="2"></kbd></dt><dd>curarse</dd><dt><kbd data-b="3"></kbd></dt><dd>usar objeto</dd><dt><kbd data-b="0"></kbd></dt><dd>hablar, encender y descansar</dd><dt>Cruceta ← →</dt><dd>cambiar de arma</dd><dt>Cruceta ↓</dt><dd>cambiar de objeto</dd><dt>Cruceta ↑</dt><dd>bolsa y diario</dd><dt><kbd data-b="8"></kbd></dt><dd>mapa y viajes</dd><dt><kbd data-b="9"></kbd></dt><dd>pausa</dd><dt>En los menús</dt><dd>cruceta para elegir, <kbd data-b="0"></kbd> aceptar, <kbd data-b="1"></kbd> volver, <kbd data-b="4"></kbd> y <kbd data-b="5"></kbd> para las pestañas</dd>
   </dl>
   </template>
   <div hidden><label><span>Dificultad</span><select id="df"><option value="suave">Suave</option><option value="normal">Normal</option><option value="dura">Dura</option><option value="pesadilla">Pesadilla</option></select></label><label><span>Calidad gráfica</span><select id="q"><option value="ultra">Ultra (PC potente)</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label></div>

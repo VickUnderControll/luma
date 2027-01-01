@@ -40,6 +40,7 @@ export class Saga {
   thrown(it) { return !!ITEMS[it]?.thr; }
   give(it, n = 1) { const s = this.s; s.it[it] = Math.min(ITEMS[it].max, (s.it[it] || 0) + n); if (!s.sel || !s.it[s.sel]) s.sel = it; }
   get item() { return this.s.it[this.s.sel] > 0 ? this.s.sel : null; }
+  get luego() { const L = Object.keys(ITEMS).filter((k) => this.s.it[k] > 0); return L.length > 1 ? L[(L.indexOf(this.item) + 1) % L.length] : null; }
   next(d = 1) { const L = Object.keys(ITEMS).filter((k) => this.s.it[k] > 0), i = L.indexOf(this.s.sel); this.s.sel = L.length ? L[(i + (i < 0 ? 1 : d) + L.length) % L.length] : null; return this.s.sel; }
   // ---- armas
   get cur() { return this.s.eq[this.s.cur] || 'espada'; }

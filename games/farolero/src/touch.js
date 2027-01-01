@@ -1,5 +1,6 @@
 // Controles táctiles: palanca flotante a la izquierda, cámara arrastrando a la derecha y botones en arco para el pulgar.
 import { clamp } from './util.js';
+import { IT } from './iconos.js';
 
 export const NATIVE = !!window.Capacitor?.isNativePlatform?.();
 // Puntero principal táctil = móvil o tableta. `?movil` lo fuerza para probar en el PC.
@@ -7,10 +8,10 @@ export const MOVIL = NATIVE || matchMedia('(pointer: coarse)').matches || new UR
 // gráficos y archivos ligeros: el móvil, y también la versión web aunque se abra en un PC
 export const LIGERO = MOVIL || !!window.__WEB;
 // Con qué se juega ahora mismo. Empieza por lo que es el aparato y cambia solo con lo que se use de verdad: dedo, o teclado, ratón y mando
-export let TOUCH = MOVIL; const oyen = [];
+export let TOUCH = MOVIL, MANDO = false; const oyen = [];
 export const alCambiar = (f) => oyen.push(f);
-export function usa(dedo) { if (TOUCH === dedo) return; TOUCH = dedo; viste(); for (const f of oyen) f(dedo); }
-const viste = () => { document.body.classList.toggle('touch', TOUCH || MOVIL); }; viste();
+export function usa(dedo, mando = false) { if (TOUCH === dedo && MANDO === mando) return; TOUCH = dedo; MANDO = mando; viste(); for (const f of oyen) f(dedo); }
+const viste = () => { document.body.classList.toggle('touch', TOUCH || MOVIL); document.body.classList.toggle('mando', MANDO); document.body.classList.toggle('dedo', TOUCH); }; viste();
 addEventListener('pointerdown', (e) => usa(e.pointerType === 'touch' || (e.pointerType === 'pen' && MOVIL)), true);
 addEventListener('keydown', (e) => { if (/^(Key|Digit|Arrow|Space|Shift|Tab)/.test(e.code)) usa(false); }, true);
 
@@ -24,6 +25,7 @@ const BTN = [
   ['guard', 'Cubrirse', ico('<path d="M12 2.8 19 5v6.2c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5z"/>')],
   ['parry', 'Desviar', ico('<path d="M10 3.2 16 5v5.4c0 3.8-2.4 6.6-6 8.2-3.6-1.6-6-4.4-6-8.2V5z"/><path d="M18.5 5.5 21.5 3M19 10h3M18.5 14.5 21.5 17"/>')],
   ['item', 'Usar objeto', ico('<path d="M9 7h6l1.2 9H7.8zM10 7V4h4v3M8 16h8v3H8z"/>') + '<b></b>'],
+  ['otro', 'Cambiar de objeto', ico('<path d=""/>')],
   ['swap', 'Cambiar de arma', ico('<path d="M4 8h13M13.5 4.5 17 8l-3.5 3.5M20 16H7M10.5 12.5 7 16l3.5 3.5"/>')],
   ['bag', 'Bolsa y diario', ico('<path d="M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2"/>')],
   ['pause', 'Pausa', ico('<path d="M9 5v14M15 5v14"/>')],
@@ -41,7 +43,7 @@ export function touchControls(W, { act, lock, pause, swap, bag }) {
 
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault(); const b = e.target.closest('button'), k = b?.dataset.k;
-    if (k) { b.classList.add('on'); if (k === 'pause') { pause(); return; } if (k === 'bag') { release(); bag(); return; } if (k === 'lock') lock(); else if (k === 'swap') swap(1); else if (k === 'guard') gd = e.pointerId; else act(k); }
+    if (k) { b.classList.add('on'); if (k === 'pause') { pause(); return; } if (k === 'bag') { release(); bag(); return; } if (k === 'lock') lock(); else if (k === 'swap') swap(1); else if (k === 'otro') { W.saga.next(); W.audio.cloth(); }  else if (k === 'guard') gd = e.pointerId; else act(k); }
     el.setPointerCapture(e.pointerId);
     if (!k && e.clientX < innerWidth * .45 && mv.id === null) {
       mv.id = e.pointerId; mv.ox = clamp(e.clientX, R + 8, innerWidth); mv.oy = clamp(e.clientY, R + 8, innerHeight - R - 8); stick.className = 'on'; stick.style.left = mv.ox + 'px'; stick.style.top = mv.oy + 'px'; move(e);
@@ -63,12 +65,13 @@ export function touchControls(W, { act, lock, pause, swap, bag }) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', (e) => e.preventDefault());
   // Con la app en segundo plano se pausa y se sueltan los dedos
   document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); if (W.playing) pause(); } });
-  let fl = -1, on = null, ic = -1, ver = false; alCambiar(() => { el.hidden = !ver || !TOUCH; release(); }); it.addEventListener('contextmenu', () => { W.saga.next(); }); // dejar pulsado: pasa al siguiente objeto
+  let fl = -1, on = null, ic = -1, ver = false; alCambiar(() => { el.hidden = !ver || !TOUCH; release(); }); const ot = el.querySelector('[data-k=otro]'); let iq = null, oq = null; // el botón enseña el objeto que se va a usar y el pequeño, el siguiente
+  const dibuja = (b, k) => { const v = b.querySelector('svg'); if (k) v.innerHTML = `<path d="${IT[k]}"/>`; v.classList.remove('gira'); void v.getBoundingClientRect(); v.classList.add('gira'); };
   return {
     el, release,
     show(v) { ver = v; el.hidden = !v || !TOUCH; if (el.hidden) release(); },
     read(inp) { if (gd !== null) inp.guard = true; if (mv.id === null) return; inp.x += mv.x; inp.y += mv.y; if (mv.run) inp.sprint = true; },
-    hud(p) { if (p.flask !== fl) { fl = p.flask; num.textContent = fl; heal.classList.toggle('off', !fl); } if (p.lock !== on) { on = p.lock; lk.classList.toggle('act', on); } const n = W.saga.item ? W.saga.s.it[W.saga.item] : 0; if (n !== ic) { ic = n; itn.textContent = n; it.classList.toggle('off', !n); } },
+    hud(p) { if (p.flask !== fl) { fl = p.flask; num.textContent = fl; heal.classList.toggle('off', !fl); } if (p.lock !== on) { on = p.lock; lk.classList.toggle('act', on); } const n = W.saga.item ? W.saga.s.it[W.saga.item] : 0; const a = W.saga.item, z = W.saga.luego; if (a !== iq) { iq = a; dibuja(it, a); } if (z !== oq) { oq = z; ot.hidden = !z; dibuja(ot, z); } if (n !== ic) { ic = n; itn.textContent = n; it.classList.toggle('off', !n); } },
   };
 }
-export const buzz = (ms) => { if (buzz.no) return; try { navigator.vibrate?.(ms); } catch { /* sin vibración */ } };
+export const buzz = (ms) => { if (buzz.no) return; if (MANDO) { buzz.mando?.(ms); return; } if (!TOUCH) return; try { navigator.vibrate?.(ms); } catch { /* sin vibración */ } };
