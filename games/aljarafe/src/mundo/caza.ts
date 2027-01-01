@@ -178,7 +178,7 @@ export class Caza {
   /** carga y tacos por el aire */
   private cargas(dt: number, vx: number, vz: number) {
     for (const t of this.tacos) { if (t.suelo) continue; const p = t.p, n = Math.max(1, Math.ceil(Math.hypot(p.vx, p.vy, p.vz) * dt / 1.5)); for (let i = 0; i < n; i++) vuela(p, dt / n, vx, vz); if (!t.fie) t.m.geometry = geoTaco(smooth(.35, 2.6, p.d)); const h = Math.max(AGUA, altitud(p.x, p.z)); const r = smooth(3, 14, p.d); t.m.rotation.set(Math.atan2(p.vy, Math.hypot(p.vx, p.vz)) + Math.sin(p.d * .9) * r * 1.3, Math.atan2(-p.vx, -p.vz) + Math.sin(p.d * .7 + 1) * r, p.d * 1.1); if (p.y < h + .01) { p.y = h + .012; t.suelo = true; t.m.rotation.x = 1.3; } t.m.position.set(p.x, p.y, p.z); }
-    if (this.nube) { const s = this.nube.paso(dt, vx, vz, this.m.cam.position, !!this.seg); if (!s || (!this.seg && this.nube.t > 1.2)) { this.m.esc.remove(this.nube.m); this.nube.fuera(); this.nube = null; } }
+    if (this.nube) { const s = this.nube.paso(dt, vx, vz, this.m.cam.position, !!this.seg); if (!s || (!this.seg && (this.nube.t > 1.2 || this.nube.suelta > .3))) { this.m.esc.remove(this.nube.m); this.nube.fuera(); this.nube = null; } }
   }
   private dejaSigue() { if (!this.seg) return; this.seg = null; this.corte = 1; }
   get siguiendo() { return !!this.seg; }
